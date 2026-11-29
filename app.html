@@ -444,7 +444,7 @@
   const pytaj = (tytul, tekst, tak = "Tak", ikona = "🗑️") => okno({ ikona, tytul, tekst, tak, nie: "Anuluj", groznie: true });
 
   function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), Math.max(2400, msg.length * 70)); }
-  const WERSJA = "1.17";
+  const WERSJA = "1.18";
   document.getElementById("wersjaApp").textContent = WERSJA;
   const LS = {
     get(k, d) { try { const v = localStorage.getItem("ds_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
