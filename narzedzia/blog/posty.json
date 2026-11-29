@@ -3,7 +3,7 @@
   "slug": "jung-i-sny-list-od-duszy",
   "tytul": "Carl Jung i sny: jak czytać sen jak list od własnej duszy",
   "opis": "Jak Carl Gustav Jung patrzył na sny i czego możesz się od niego nauczyć. Praktyczne wskazówki, jak zapisywać i rozumieć własne sny.",
-  "data": "2026-11-30",
+  "data": "2026-11-29",
   "kategoria": "Psychologia snu",
   "obraz_tytul": "Jung i sny",
   "obraz_pod": "Sen jako list od duszy",
@@ -57,6 +57,75 @@
    [
     "p",
     "Nie musisz być ekspertem ani wierzyć w żadną teorię. Wystarczy ciekawość i kilka minut po przebudzeniu. Potraktuj każdy sen jak list, który Twoje wnętrze wysłało właśnie do Ciebie. Nawet jeśli nie rozumiesz go od razu, zapisz go. Z czasem zacznie się układać w opowieść."
+   ]
+  ]
+ },
+ {
+  "slug": "numerologia-droga-zycia",
+  "tytul": "Numerologia: jak obliczyć swoją Drogę Życia i co może Ci powiedzieć",
+  "opis": "Prosta metoda obliczania Drogi Życia z daty urodzenia, liczby mistrzowskie 11, 22 i 33 oraz sposób, jak łączyć numerologię ze snami.",
+  "data": "2026-11-29",
+  "kategoria": "Numerologia",
+  "obraz_tytul": "Droga Życia",
+  "obraz_pod": "Policz swoją liczbę",
+  "tresc": [
+   [
+    "p",
+    "Numerologia to symboliczny sposób patrzenia na liczby i ich znaczenia. Dla wielu osób jest inspiracją do refleksji nad sobą, a nie wyrocznią. Jedną z najpopularniejszych liczb jest Droga Życia, wyliczana z daty urodzenia. Według tradycji numerologicznej opisuje ona główny temat i kierunek, w którym zmierzamy."
+   ],
+   [
+    "h",
+    "Jak obliczyć Drogę Życia"
+   ],
+   [
+    "p",
+    "Metoda jest prosta. Dodajesz wszystkie cyfry swojej daty urodzenia, a następnie dodajesz cyfry wyniku, aż zostanie jedna cyfra. Przykład dla daty 14.03.1985: 1+4+0+3+1+9+8+5 = 31, potem 3+1 = 4. Droga Życia to 4."
+   ],
+   [
+    "h",
+    "Liczby mistrzowskie"
+   ],
+   [
+    "p",
+    "Jeśli po drodze pojawi się 11, 22 lub 33, numerologia zwykle ich nie redukuje. Nazywa się je liczbami mistrzowskimi i przypisuje im szczególnie intensywną energię: 11 kojarzy się z intuicją, 22 z budowaniem wielkich dzieł, a 33 z troską o innych."
+   ],
+   [
+    "h",
+    "Krótko o znaczeniach"
+   ],
+   [
+    "li",
+    [
+     "1 – przywódca, samodzielność i nowe początki",
+     "2 – dyplomata, współpraca i wrażliwość",
+     "3 – twórca, wyrażanie siebie i radość",
+     "4 – budowniczy, porządek i wytrwałość",
+     "5 – wolny duch, zmiana i ciekawość świata",
+     "6 – opiekun, harmonia i troska o bliskich",
+     "7 – mistyk, poszukiwanie prawdy i wewnętrzna cisza",
+     "8 – strateg, sprawczość i obfitość",
+     "9 – humanista, współczucie i domykanie etapów"
+    ]
+   ],
+   [
+    "h",
+    "Jak połączyć numerologię ze snami"
+   ],
+   [
+    "p",
+    "Wiele osób lubi zestawiać swoje liczby z tym, co widzą we śnie. Jeśli Twoja Droga Życia to 3, możesz zwracać uwagę na sny o tworzeniu, muzyce czy rozmowach. Przy 7 częściej mogą pojawiać się motywy ciszy, wody i szukania odpowiedzi. Nie traktuj tego jako prawdy, a raczej jako ciekawy punkt wyjścia do pytań o siebie."
+   ],
+   [
+    "h",
+    "Rok Osobisty"
+   ],
+   [
+    "p",
+    "Drugą popularną liczbą jest Rok Osobisty. Obliczasz go, dodając dzień i miesiąc urodzenia oraz bieżący rok, a potem redukując wynik do jednej cyfry. Mówi on, jaki temat dominuje w danym roku. Warto sprawdzać go razem ze snami, bo okres zmian często odbija się w tym, co śnimy."
+   ],
+   [
+    "p",
+    "Jeśli chcesz zobaczyć swoje liczby bez liczenia, aplikacja Dziennik Snów policzy je za Ciebie na podstawie daty urodzenia i pokaże opis każdej z nich."
    ]
   ]
  }
