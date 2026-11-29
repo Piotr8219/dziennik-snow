@@ -267,7 +267,7 @@
       <div class="card ai-card">
         <b>✨ Analiza AI</b>
         <p class="muted small" style="margin:4px 0 10px">Porządkuje Twój zapis, wyjaśnia symbole i szuka powiązań z Twoimi wcześniejszymi snami. Spojrzenie psychologii snu, Carla Junga, symboliki i mistyki (Dolores Cannon). Bez zmyślania.</p>
-        <button class="btn full" id="aiBtn">✨ Uporządkuj i przeanalizuj</button>
+        <button class="btn full" id="aiBtn">✨ Analiza AI · wkrótce w Premium</button>
         <p class="muted small" style="margin-top:6px">1 analiza AI dziennie. Masz kilka snów? W <b>Historii</b> zaznacz je i przeanalizuj razem w jednej analizie.</p>
         <div id="aiOut"></div>
       </div>
@@ -289,6 +289,7 @@
       <div class="card num-click" id="pyCard"><div class="num-big"><div class="num-circle gold" id="pyNum"></div><div><div class="master" id="pyMaster"></div><b id="pyTitle">Rok Osobisty</b><p class="muted small" id="pyText"></p><span class="ni-more">Dotknij, aby przeczytać więcej ›</span></div></div></div>
       <div class="card num-click" id="nyCard"><div class="num-big"><div class="num-circle" id="nyNum" style="opacity:.75"></div><div><div class="master" id="nyMaster"></div><b id="nyTitle">Następny Rok Osobisty</b><p class="muted small" id="nyText"></p><span class="ni-more">Dotknij, aby przeczytać więcej ›</span></div></div></div>
       <p class="muted small" style="text-align:center">Wyliczone z daty urodzenia: <span id="numBirth"></span></p>
+      <button class="btn full" id="shareNum" style="margin-bottom:14px">📤 Wyślij znajomemu mój wynik</button>
 
       <div class="card" id="akaszaCard" hidden style="border-color:rgba(168,85,247,.5)">
         <div class="row between"><b>🔮 Kroniki Akaszy</b><span class="chip purple">Premium · teraz za darmo</span></div>
@@ -309,6 +310,11 @@
 
     <section class="view" id="v-set">
       <h1 style="margin-bottom:14px">Ustawienia</h1>
+      <div class="card">
+        <b>💜 Poleć znajomemu</b>
+        <p class="muted small" style="margin:6px 0 10px">Znasz kogoś, kto zapamiętuje sny? Wyślij mu link do Dziennika Snów.</p>
+        <button class="btn full" id="shareApp">📤 Poleć Dziennik Snów</button>
+      </div>
       <div class="card">
         <b>👤 Profil</b>
         <label for="setName">Imię</label>
@@ -730,7 +736,7 @@
     const sny = (await dbAll("sny")).sort((a, b) => b.created - a.created);
     $("recentList").innerHTML = sny.length ? "" : `<div class="empty">Tu pojawią się Twoje sny.<br>Jutro rano dotknij mikrofonu 🌙</div>`;
     const dzis = sny.filter(s => dzisKlucz(new Date(s.created)) === dzisKlucz());
-    $("todayAI").innerHTML = dzis.length ? `<button class="btn ghost full" id="todayBtn" style="margin-bottom:12px">✨ Podsumuj dzisiejsze sny (${dzis.length})</button>` : "";
+    $("todayAI").innerHTML = dzis.length ? `<button class="btn ghost full" id="todayBtn" style="margin-bottom:12px">✨ Podsumuj dzisiejsze sny (${dzis.length}) · wkrótce</button>` : "";
     if ($("todayBtn")) $("todayBtn").onclick = () => wejdzWybor(dzis.slice(0, 6).map(s => s.id));
     await listaZDatami($("recentList"), sny.slice(0, 5));
     // przypomnienie o kopii
@@ -980,7 +986,7 @@
   function urzadzenie() { let u = LS.get("urz", null); if (!u) { u = uid() + uid(); LS.set("urz", u); } return u; }
   function renderAI(ai) {
     const out = $("aiOut");
-    if (!ai) { out.innerHTML = ""; $("aiBtn").textContent = "✨ Uporządkuj i przeanalizuj"; return; }
+    if (!ai) { out.innerHTML = ""; $("aiBtn").textContent = "✨ Analiza AI · wkrótce w Premium"; return; }
     const w = ai.wynik || {}, L = a => Array.isArray(a) ? a : [];
     const sek = (tyt, html) => html ? `<div class="ai-sec"><h4>${tyt}</h4>${html}</div>` : "";
     out.innerHTML =
@@ -1016,6 +1022,8 @@
       akasza: LS.get("akasza", false) ? [LS.get("akaszaCtx", ""), ...notatkiAkaszy].filter(Boolean).join("\n").slice(0, 4000) : ""
     };
   }
+  const AI_WLACZONE = false; // analizy AI wyłączone (wersja Premium wkrótce)
+  function aiWkrotce() { okno({ ikona: "✨", tytul: "Analiza AI – wkrótce", tekst: "Analiza snów przez AI pojawi się wkrótce w wersji Premium.\n\nNa razie możesz zapisywać sny, czytać numerologię i korzystać z całej reszty za darmo 🌙", tak: "Rozumiem" }); }
   async function aiWyslij(body) {
     const r = await fetch(AI_URL, { method: "POST", headers: { apikey: AI_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -1023,6 +1031,7 @@
     return d.wynik;
   }
   $("aiBtn").onclick = async () => {
+    if (!AI_WLACZONE) return aiWkrotce();
     const s = await dbGet("sny", openId); if (!s) return;
     if (!tekstSnu(s)) { okno({ ikona: "✍️", tytul: "AI potrzebuje tekstu", tekst: "Analiza AI czyta tekst snu, nagrań głosowych jeszcze nie słyszy.\n\nOtwórz sen, kliknij „Dopisz” i użyj „🎤 Mów, a ja zapiszę” albo napisz kilka zdań.", tak: "Rozumiem" }); return; }
     if (!navigator.onLine) { okno({ ikona: "📶", tytul: "Brak internetu", tekst: "Analiza AI działa tylko online. Twoje sny są bezpieczne, spróbuj, gdy złapiesz zasięg.", tak: "OK" }); return; }
@@ -1053,6 +1062,7 @@
     if (!wybor.size) toast("Dziś nie ma jeszcze snów."); renderList();
   };
   $("selGo").onclick = async () => {
+    if (!AI_WLACZONE) return aiWkrotce();
     const wybrane = (await Promise.all([...wybor].map(id => dbGet("sny", id)))).filter(Boolean).sort((a, b) => a.created - b.created);
     const zTekstem = wybrane.filter(tekstSnu);
     if (!zTekstem.length) { okno({ ikona: "✍️", tytul: "AI potrzebuje tekstu", tekst: "Analiza AI czyta tekst snu, nagrań głosowych jeszcze nie słyszy.\n\nOtwórz sen, kliknij „Dopisz” i użyj „🎤 Mów, a ja zapiszę” albo napisz kilka zdań.", tak: "Rozumiem" }); return; }
@@ -1113,6 +1123,37 @@
   /* =====================================================
      NUMEROLOGIA
      ===================================================== */
+
+  // ---- Udostępnianie ----
+  const LINK_APP = "https://dzienniksnow.pl/?z=udostepnienie";
+  async function kartaNum(lp, imie) {
+    const S = 1080, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 0, S); g.addColorStop(0, "rgb(16,12,50)"); g.addColorStop(1, "rgb(50,28,120)"); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    const rg = x.createRadialGradient(540, 470, 20, 540, 470, 420); rg.addColorStop(0, "rgba(110,80,210,0.55)"); rg.addColorStop(1, "rgba(110,80,210,0)"); x.fillStyle = rg; x.fillRect(0, 0, S, S);
+    let sd = 7; const rnd = () => (sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    for (let i = 0; i < 240; i++) { const b = 150 + rnd() * 105; x.fillStyle = `rgb(${b},${b},255)`; x.beginPath(); x.arc(rnd() * S, rnd() * S, rnd() < .3 ? 2 : 1, 0, 7); x.fill(); }
+    const gold = "rgb(244,190,90)"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "40px Arial, sans-serif"; x.fillStyle = "rgb(225,220,255)"; x.fillText(imie ? imie + ", Twoja Droga Życia to" : "Moja Droga Życia to", 540, 190);
+    x.beginPath(); x.arc(540, 470, 210, 0, 7); x.strokeStyle = gold; x.lineWidth = 6; x.stroke();
+    x.font = "bold 280px Georgia, serif"; x.fillStyle = "#fff"; x.fillText(String(lp), 540, 478);
+    x.font = "bold 54px Georgia, serif"; x.fillStyle = gold; x.fillText("Policz swoją ✨", 540, 800);
+    x.font = "38px Arial, sans-serif"; x.fillStyle = "rgb(225,220,255)"; x.fillText("Numerologia w Dzienniku Snów", 540, 880);
+    x.font = "bold 40px Arial, sans-serif"; x.fillStyle = gold; x.fillText("dzienniksnow.pl", 540, 990);
+    const b = await new Promise(r => c.toBlob(r, "image/png")); return new File([b], "moja-droga-zycia.png", { type: "image/png" });
+  }
+  async function wyslij(tekst, plik) {
+    try {
+      if (plik && navigator.canShare && navigator.canShare({ files: [plik] })) { await navigator.share({ files: [plik], text: tekst + " " + LINK_APP }); return; }
+      if (navigator.share) { await navigator.share({ text: tekst, url: LINK_APP }); return; }
+      await navigator.clipboard.writeText(tekst + " " + LINK_APP); toast("Link skopiowany – wklej go znajomemu 💜");
+    } catch (e) { if (e && e.name !== "AbortError") toast("Nie udało się udostępnić."); }
+  }
+  $("shareApp").onclick = () => wyslij("Zapisuję sny w Dzienniku Snów – darmowa apka z numerologią, działa na telefonie, bez konta 🌙", null);
+  $("shareNum").onclick = async () => {
+    const lpv = parseInt(($("lpNum") || {}).textContent, 10);
+    if (!lpv) return toast("Najpierw uzupełnij datę urodzenia w Ustawieniach.");
+    await wyslij("Moja Droga Życia to " + lpv + " ✨ Sprawdź swoją w Dzienniku Snów 🌙", await kartaNum(lpv, ""));
+  };
   function renderNum() {
     const p = LS.get("profil", {}); const y = new Date().getFullYear();
     const lp = lifePath(p.data), py = personalYear(p.data, y), ny = personalYear(p.data, y + 1);
