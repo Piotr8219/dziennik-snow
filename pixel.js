@@ -21,10 +21,10 @@
     d.setAttribute("role", "dialog");
     d.setAttribute("aria-label", "Zgoda na pliki cookies");
     d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:560px;margin:0 auto;background:#141a33;color:#e8e8f5;border:1px solid #3a3f6b;border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45)";
-    d.innerHTML = '<div style="margin-bottom:10px">Używamy piksela Meta, żeby sprawdzać, czy nasze posty na Facebooku docierają do osób zainteresowanych Dziennikiem Snów. Włączymy go tylko za Twoją zgodą.</div>' +
+    d.innerHTML = '<div style="margin-bottom:10px">🍪 Pomóż nam dotrzeć do osób, którym Dziennik Snów da najwięcej radości. Ciasteczka Mety pokażą nam, które posty zachwycają. Włączamy je wyłącznie za Twoją zgodą.</div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">' +
-      '<button id="dsCookNie" style="background:transparent;color:#c9cbe8;border:1px solid #3a3f6b;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer">Nie, dziękuję</button>' +
-      '<button id="dsCookTak" style="background:#8b7bff;color:#0b0d1c;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer">Zgadzam się</button></div>';
+      '<button id="dsCookNie" style="background:transparent;color:#c9cbe8;border:1px solid #3a3f6b;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer">Nie teraz</button>' +
+      '<button id="dsCookTak" style="background:#8b7bff;color:#0b0d1c;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer">Chętnie pomogę</button></div>';
     document.body.appendChild(d);
     function zamknij(w) {
       try { localStorage.setItem(KLUCZ, w); } catch (e) {}
