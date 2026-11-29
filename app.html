@@ -359,7 +359,7 @@
         <p class="muted small" style="margin:4px 0 12px">Kasuje sny, nagrania i profil z tego telefonu. Tego nie da się cofnąć.</p>
         <button class="btn danger full" id="wipeBtn">Usuń wszystko</button>
       </div>
-      <p class="muted small" style="text-align:center"><a href="./" style="color:var(--muted)">Strona Dziennika Snów</a> · wersja 1.14</p>
+      <p class="muted small" style="text-align:center"><a href="./" style="color:var(--muted)">Strona Dziennika Snów</a> · wersja <span id="wersjaApp"></span></p>
     </section>
   </main>
 
@@ -444,6 +444,8 @@
   const pytaj = (tytul, tekst, tak = "Tak", ikona = "🗑️") => okno({ ikona, tytul, tekst, tak, nie: "Anuluj", groznie: true });
 
   function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), Math.max(2400, msg.length * 70)); }
+  const WERSJA = "1.17";
+  document.getElementById("wersjaApp").textContent = WERSJA;
   const LS = {
     get(k, d) { try { const v = localStorage.getItem("ds_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("ds_" + k, JSON.stringify(v)); } catch (e) {} }
@@ -1145,7 +1147,7 @@
     if (!navigator.onLine) return toast("Brak internetu – spróbuj, gdy złapiesz zasięg.");
     const b = $("uwWyslij"); b.disabled = true;
     try {
-      const r = await fetch("https://qtbjrwcwatxgsuwaxklf.supabase.co/rest/v1/uwagi", { method: "POST", headers: { apikey: AI_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ tresc, kontakt: $("uwKontakt").value.trim() || null, wersja: "1.16" }) });
+      const r = await fetch("https://qtbjrwcwatxgsuwaxklf.supabase.co/rest/v1/uwagi", { method: "POST", headers: { apikey: AI_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ tresc, kontakt: $("uwKontakt").value.trim() || null, wersja: WERSJA }) });
       if (!r.ok) throw 0;
       $("uwTresc").value = ""; toast("Dziękuję za uwagi! 💜");
     } catch (e) { toast("Nie udało się wysłać. Spróbuj za chwilę."); }
