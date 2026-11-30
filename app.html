@@ -444,7 +444,7 @@
   const pytaj = (tytul, tekst, tak = "Tak", ikona = "🗑️") => okno({ ikona, tytul, tekst, tak, nie: "Anuluj", groznie: true });
 
   function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), Math.max(2400, msg.length * 70)); }
-  const WERSJA = "1.18";
+  const WERSJA = "1.19";
   document.getElementById("wersjaApp").textContent = WERSJA;
   const LS = {
     get(k, d) { try { const v = localStorage.getItem("ds_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -894,6 +894,61 @@
     }
     $("tabs").classList.remove("hide");
   }
+
+  /* ---- Automatyczne symbole (bez AI, działa offline): słownik rdzeni polskich słów ---- */
+  const SYMBOLE = {
+    "woda": ["wod[aąyęzie]", "morz", "ocean", "jezior", "rzek", "basen", "fal[aeęi]", "deszcz", "potop", "powód", "tonąć", "tonę", "topi", "pływ", "plaż", "strumie"],
+    "dom": ["dom\\b", "domu", "domem", "domie", "domki", "mieszkani", "pokój", "pokoj", "pokoi", "kuchni", "sypialni", "piwnic", "strych", "schod"],
+    "latanie": ["lata", "latał", "latam", "lecia", "leciał", "lecę", "unosi", "szybowa", "frunę", "fruwa"],
+    "spadanie": ["spada", "spadł", "spadam", "spadek", "lecę w dół", "runął", "przepaśc", "przepasc"],
+    "zęby": ["zęb", "zeb", "zęby", "dentyst"],
+    "pościg": ["ucieka", "uciekał", "uciekam", "ucieczk", "goni", "gonił", "pościg", "prześladow", "ściga"],
+    "śmierć": ["śmierć", "smierc", "umar", "zmarł", "zmarl", "nieżyj", "pogrzeb", "cmentarz", "grób", "grob", "trumn", "duch\\b", "ducha", "duchy", "duchów"],
+    "zwierzęta": ["pies\\b", "piesk", "psa\\b", "psy\\b", "psem", "kot[aey]?\\b", "kotem", "koń", "konia", "konie", "ptak", "ptaki", "ptaków", "zwierz", "wilk", "lew\\b", "niedźwiedz"],
+    "wąż": ["wąż", "węża", "węże", "wężem", "waż\\b", "wezow"],
+    "pająk": ["pająk", "pajak", "pająki", "pajęcz"],
+    "dziecko": ["dziecko", "dziecka", "dziecku", "dzieci", "niemowl", "bobas", "córk", "synek", "syna\\b"],
+    "ciąża": ["ciąż", "ciaz", "w ciąży", "porod", "poród"],
+    "ślub": ["ślub", "slub", "wesel", "panna młoda", "pan młody", "oświadczy"],
+    "egzamin": ["egzamin", "matur", "sprawdzian", "szkoł", "klasa", "klasie", "lekcj", "nauczyciel"],
+    "samochód": ["samochód", "samochod", "auto\\b", "autem", "autobus", "jazda", "jechał", "jechal", "jadę", "kierownic", "hamul", "wypadek"],
+    "pociąg": ["pociąg", "pociag", "dworzec", "peron", "tramwaj", "metro\\b", "lotnisk", "samolot"],
+    "ogień": ["ogień", "ognia", "ogniu", "pożar", "pozar", "płomie", "plomie", "pali się", "płonął", "płon"],
+    "krew": ["krew", "krwi", "krwaw", "rana", "rany", "ranny"],
+    "pieniądze": ["pieniąd", "pieniad", "pieniędz", "kasa", "kasy", "złot", "zlot", "bogat", "monet", "banknot", "portfel"],
+    "praca": ["praca", "pracy", "pracow", "szef", "biur", "firm", "zwolni"],
+    "nagość": ["nag[ioąa]\\b", "nagi", "naga", "rozebran", "bez ubrań", "bez ubran"],
+    "góry": ["gór[aęyz]", "szczyt", "wspin", "skał", "skal", "wzgórz"],
+    "las": ["las[uie]?\\b", "lesie", "drzew", "puszcz", "krzak"],
+    "dziewczyna": ["dziewczyn", "kobiet", "żon[aąyęie]", "zon[aąy]", "dziewczyną", "kochank", "eks\\b"],
+    "mężczyzna": ["mężczyzn", "facet", "chłopak", "chlopak", "mąż", "męża", "mąz"],
+    "rodzina": ["mama", "mamę", "tatę", "mamy", "mamie", "mamą", "tata", "taty", "tacie", "tatą", "rodzic", "brat", "siostr", "babci", "babcia", "dziadek", "dziadk", "rodzin"],
+    "obcy ludzie": ["obcy", "nieznajom", "nieznany", "tłum", "tlum"],
+    "zgubienie": ["zgubi", "zgubił", "zgubiłem", "zgubiłam", "zgubion", "szukał", "szukam", "szukałem", "szukałam", "nie mogłem znaleźć", "nie mogłam znaleźć"],
+    "strach": ["strach", "bałem", "bałam", "przerażen", "koszmar", "paraliż", "nie mogłem się ruszyć", "nie mogłam się ruszyć"],
+    "mosty i drzwi": ["most", "drzwi", "brama", "bramy", "okno", "okna", "korytarz", "winda", "windzie"],
+    "światło": ["światł", "swiatl", "blask", "słońc", "slonc", "księżyc", "ksiezyc", "gwiazd"],
+    "jedzenie": ["jedzeni", "jadł", "jadłem", "jadłam", "jem\\b", "obiad", "kolacj", "śniadani", "restaurac", "tort\\b", "tortu", "torcie", "chleb"],
+    "telefon": ["telefon", "komórk", "komork", "sms", "dzwoni", "zadzwoni", "wiadomość"],
+    "zegar": ["zegar", "spóźni", "spozni"]
+  };
+  const SYMBOLE_RE = Object.entries(SYMBOLE).map(([nazwa, rdzenie]) =>
+    [nazwa, new RegExp("(?:^|[^a-ząćęłńóśźż])(?:" + rdzenie.join("|") + ")", "i")]);
+  function znajdzSymbole(tekst) {
+    const t = " " + String(tekst || "").toLowerCase() + " ";
+    return SYMBOLE_RE.filter(([, re]) => re.test(t)).map(([nazwa]) => nazwa);
+  }
+  function tekstDoSymboli(s) { return (s.notes || []).map(n => n.text).join(" . "); }
+  // Dodaje wykryte symbole do snu (pomija te, które użytkownik wcześniej usunął ręcznie)
+  function autoSymbole(s) {
+    const wylaczone = s.autoOff || [];
+    let dod = 0;
+    for (const t of znajdzSymbole(tekstDoSymboli(s))) {
+      if (!s.tags.includes(t) && !wylaczone.includes(t)) { s.tags.push(t); dod++; }
+    }
+    return dod;
+  }
+
   async function saveField(fn) { const s = await dbGet("sny", openId); if (!s) return; fn(s); s.updated = Date.now(); await dbPut("sny", s); }
   $("dTitle").onchange = () => saveField(s => s.title = $("dTitle").value.trim() || s.title);
   $("akaszaNote").oninput = () => { clearTimeout($("akaszaNote")._h); $("akaszaNote")._h = setTimeout(() => saveField(s => s.akasza = $("akaszaNote").value), 500); };
@@ -903,8 +958,9 @@
   $("saveNote").onclick = async () => {
     const text = $("noteText").value.trim(); if (!text || $("saveNote").disabled) return;
     $("saveNote").disabled = true; setTimeout(() => $("saveNote").disabled = false, 1200);
-    await saveField(s => s.notes.push({ t: Date.now(), text }));
-    toast("Zapisano ✨"); openDream(openId);
+    let dodane = 0;
+    await saveField(s => { s.notes.push({ t: Date.now(), text }); dodane = autoSymbole(s); });
+    toast(dodane ? "Zapisano ✨ Dodano symbole: " + dodane : "Zapisano ✨"); openDream(openId);
   };
   $("delDream").onclick = async () => {
     if (!(await pytaj("Usunąć ten sen?", "Sen zostanie usunięty razem z nagraniami, notatkami i analizą AI.\nTego nie da się cofnąć.", "Usuń sen"))) return;
@@ -913,7 +969,7 @@
   };
   async function renderTags(s) {
     $("dTags").innerHTML = s.tags.length ? s.tags.map((t, i) => `<button class="tag big x" data-i="${i}">${esc(t)} ✕</button>`).join("") : `<span class="muted small">Brak symboli</span>`;
-    $("dTags").querySelectorAll("[data-i]").forEach(b => b.onclick = async () => { await saveField(x => x.tags.splice(Number(b.dataset.i), 1)); renderTags(await dbGet("sny", openId)); });
+    $("dTags").querySelectorAll("[data-i]").forEach(b => b.onclick = async () => { await saveField(x => { const usuniety = x.tags.splice(Number(b.dataset.i), 1)[0]; x.autoOff = (x.autoOff || []).concat(usuniety); }); renderTags(await dbGet("sny", openId)); });
     const stats = (await tagStats()).map(([t]) => t).filter(t => !s.tags.includes(t)).slice(0, 8);
     $("tagSuggest").innerHTML = stats.map(t => `<button class="tag x" data-s="${esc(t)}">+ ${esc(t)}</button>`).join("");
     $("tagSuggest").querySelectorAll("[data-s]").forEach(b => b.onclick = () => addTag(b.dataset.s));
@@ -1273,6 +1329,9 @@
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     db = await openDB();
+    if (!LS.get("autosymbole_v1", false)) {
+      try { for (const sn of await dbAll("sny")) { if (autoSymbole(sn)) await dbPut("sny", sn); } LS.set("autosymbole_v1", true); } catch (e) {}
+    }
     const p = LS.get("profil", null);
     if (!p) show("onb"); else { show("home"); pokazUrodziny(); }
     if (new URLSearchParams(location.search).has("test-urodziny")) pokazUrodziny(true);   // ukryty test dla autora
