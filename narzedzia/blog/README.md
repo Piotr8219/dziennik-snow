@@ -4,3 +4,4 @@
 - Generowanie: `python3 narzedzia/blog/gen.py` (z katalogu głównego repo) tworzy `blog/*.html`, grafiki `blog/img/*.jpg` i `sitemap.xml`.
 - Zasady: własne teksty po polsku, 500–800 słów, pozytywny ton, bez cytowania cudzych książek, grafiki rysowane (bez zdjęć osób), na końcu CTA do aplikacji (https://dzienniksnow.pl/?z=blog).
 - Grafiki: generator sam zmienia paletę i motyw (księżyc, słońce, planeta, gwiazda, chmury, góry) wg kolejności artykułu; opcjonalnie pole "motyw" w posty.json wymusza motyw.
+- Od artykułu nr 7: na zmianę grafika w stałej palecie (jedna z 6 dotychczasowych) i w świeżo wymyślonych kolorach (losowy odcień i motyw z nazwy artykułu).

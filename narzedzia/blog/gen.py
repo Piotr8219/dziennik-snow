@@ -53,8 +53,15 @@ def motyw(img, m, gold, rng):
     return img
 def obraz(p):
     W, H = 1200, 630; i = [q['slug'] for q in P].index(p['slug'])
-    top, bot, glow, gold = PALETY[(i*5+2) % len(PALETY)]
-    mot = p.get('motyw') or MOTYWY[(i*5+3) % len(MOTYWY)]
+    if i < 6 or i % 2 == 0:  # stałe: dotychczasowe palety i motywy (artykuły 1-6 bez zmian), potem co drugi
+        top, bot, glow, gold = PALETY[(i*5+2) % len(PALETY)]
+        mot = p.get('motyw') or MOTYWY[(i*5+3) % len(MOTYWY)]
+    else:  # nowe: co drugi artykuł dostaje świeżo wymyślone kolory (z nazwy artykułu) i losowy motyw
+        import colorsys
+        rg = random.Random(p['slug']); h = rg.random()
+        c = lambda hh, l, sat: tuple(int(255*v) for v in colorsys.hls_to_rgb(hh % 1, l, sat))
+        top, bot, glow, gold = c(h, .08, .6), c(h+.04, .24, .55), c(h+.08, .52, .6), c(h+.5+rg.uniform(-.08, .08), .72, .8)
+        mot = p.get('motyw') or rg.choice(MOTYWY)
     img = Image.new("RGB", (W, H)); d = ImageDraw.Draw(img)
     for y in range(H):
         t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(top[k]+(bot[k]-top[k])*t) for k in range(3)))
