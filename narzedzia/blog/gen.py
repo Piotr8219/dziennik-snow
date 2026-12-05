@@ -6,19 +6,65 @@ B = os.path.join(R, 'blog'); os.makedirs(B + '/img', exist_ok=True)
 P = json.load(open(os.path.join(os.path.dirname(__file__), 'posty.json'), encoding='utf-8'))
 e = html.escape
 F = "/usr/share/fonts/truetype/dejavu/"
+PALETY = [  # (gradient góra, gradient dół, poświata, akcent)
+    ((16,12,50),(50,28,120),(110,80,210),(244,190,90)),
+    ((8,30,50),(20,70,110),(40,150,170),(250,215,140)),
+    ((40,12,40),(110,34,90),(220,90,150),(255,200,120)),
+    ((10,36,34),(26,90,80),(70,180,140),(240,210,110)),
+    ((12,20,60),(30,60,150),(90,140,240),(255,225,150)),
+    ((30,14,56),(90,40,110),(180,110,230),(150,230,230)),
+]
+MOTYWY = ["ksiezyc", "slonce", "planeta", "gwiazda", "chmury", "gory"]
+def motyw(img, m, gold, rng):
+    W, H = img.size; cx, cy = 600, 150; d = ImageDraw.Draw(img)
+    if m == "ksiezyc":
+        r = 70; mk = Image.new("L", (W, H), 0); md = ImageDraw.Draw(mk)
+        md.ellipse([cx-r, cy-r, cx+r, cy+r], fill=255); md.ellipse([cx-r+42, cy-r-18, cx+r+42, cy+r-18], fill=0)
+        img.paste(Image.new("RGB", (W, H), gold), (0, 0), mk)
+    elif m == "slonce":
+        import math
+        for k in range(16):
+            an = k*math.pi/8; r1, r2 = 62, 100 if k % 2 == 0 else 84
+            d.line([(cx+r1*math.cos(an), cy+r1*math.sin(an)), (cx+r2*math.cos(an), cy+r2*math.sin(an))], fill=gold, width=5)
+        d.ellipse([cx-50, cy-50, cx+50, cy+50], fill=gold)
+    elif m == "planeta":
+        d.ellipse([cx-120, cy-22, cx+120, cy+22], outline=gold, width=5)
+        d.ellipse([cx-58, cy-58, cx+58, cy+58], fill=gold)
+        d.arc([cx-120, cy-22, cx+120, cy+22], 180, 360, fill=(30, 20, 70), width=0)
+        d.arc([cx-120, cy-22, cx+120, cy+22], 0, 180, fill=gold, width=5)
+        d.pieslice([cx-58, cy-58, cx+58, cy+58], 200, 340, fill=(255, 225, 150))
+    elif m == "gwiazda":
+        import math
+        pts = []
+        for k in range(8):
+            an = k*math.pi/4 - math.pi/2; r = 95 if k % 2 == 0 else 22
+            pts.append((cx+r*math.cos(an), cy+r*math.sin(an)))
+        d.polygon(pts, fill=gold)
+        d.ellipse([cx-14, cy-14, cx+14, cy+14], fill=(255, 240, 200))
+    elif m == "chmury":
+        for (ox, oy, rr) in [(-70, 10, 40), (-20, -14, 54), (40, 0, 46), (86, 14, 34)]:
+            d.ellipse([cx+ox-rr, cy+oy-rr, cx+ox+rr, cy+oy+rr], fill=(232, 228, 255))
+        d.rectangle([cx-104, cy+12, cx+116, cy+48], fill=(232, 228, 255))
+        d.ellipse([cx+120, cy-90, cx+160, cy-50], fill=gold)
+    elif m == "gory":
+        d.polygon([(cx-170, cy+70), (cx-70, cy-50), (cx+10, cy+30), (cx+80, cy-70), (cx+180, cy+70)], fill=(24, 16, 60))
+        d.polygon([(cx+80, cy-70), (cx+58, cy-34), (cx+80, cy-42), (cx+100, cy-34)], fill=(235, 232, 255))
+        d.ellipse([cx-150, cy-96, cx-100, cy-46], fill=gold)
+    return img
 def obraz(p):
-    W, H = 1200, 630; img = Image.new("RGB", (W, H)); d = ImageDraw.Draw(img)
+    W, H = 1200, 630; i = [q['slug'] for q in P].index(p['slug'])
+    top, bot, glow, gold = PALETY[(i*5+2) % len(PALETY)]
+    mot = p.get('motyw') or MOTYWY[(i*5+3) % len(MOTYWY)]
+    img = Image.new("RGB", (W, H)); d = ImageDraw.Draw(img)
     for y in range(H):
-        t = y / H; d.line([(0, y), (W, y)], fill=(int(16+34*t), int(12+16*t), int(50+70*t)))
-    g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([380, 40, 820, 400], fill=130); g = g.filter(ImageFilter.GaussianBlur(100))
-    img = Image.composite(Image.new("RGB", (W, H), (110, 80, 210)), img, g); d = ImageDraw.Draw(img)
+        t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(top[k]+(bot[k]-top[k])*t) for k in range(3)))
     random.seed(sum(map(ord, p['slug'])))
+    gx = random.randint(-120, 120)
+    g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([380+gx, 40, 820+gx, 400], fill=130); g = g.filter(ImageFilter.GaussianBlur(100))
+    img = Image.composite(Image.new("RGB", (W, H), glow), img, g); d = ImageDraw.Draw(img)
     for _ in range(200):
         x, y = random.randint(0, W), random.randint(0, H); b = random.randint(150, 255); d.ellipse([x-1, y-1, x+1, y+1], fill=(b, b, 255))
-    gold = (244, 190, 90)
-    m = Image.new("L", (W, H), 0); md = ImageDraw.Draw(m); cx, cy, r = 600, 150, 70
-    md.ellipse([cx-r, cy-r, cx+r, cy+r], fill=255); md.ellipse([cx-r+42, cy-r-18, cx+r+42, cy+r-18], fill=0)
-    img.paste(Image.new("RGB", (W, H), gold), (0, 0), m); d = ImageDraw.Draw(img)
+    img = motyw(img, mot, gold, random); d = ImageDraw.Draw(img)
     fT = ImageFont.truetype(F+"DejaVuSerif-Bold.ttf", 58); fP = ImageFont.truetype(F+"DejaVuSans.ttf", 30); fU = ImageFont.truetype(F+"DejaVuSans-Bold.ttf", 28)
     L = p['obraz_tytul'].split('\n'); y0 = 330 if len(L) == 2 else 360
     for i, l in enumerate(L):
