@@ -89,9 +89,9 @@ def sidebar(cur=None):
     return f'<details class="side" id="sd" open><summary>📚 Artykuły ({len(P)})</summary>{li}</details><script>if(innerWidth<=820)document.getElementById("sd").open=false</script>'
 def lay(cur, main):
     return f'<div class="lay">{sidebar(cur)}<main>{main}</main></div>'
-def page(title, desc, path, body, img=None):
+def page(title, desc, path, body, img=None, extra=''):
     og = f'<meta property="og:image" content="https://dzienniksnow.pl{img}">' if img else '<meta property="og:image" content="https://dzienniksnow.pl/og-image.png">'
-    return f'<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060913"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://dzienniksnow.pl{path}"><meta property="og:type" content="article"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="https://dzienniksnow.pl{path}">{og}<meta property="og:locale" content="pl_PL"><link rel="icon" type="image/png" href="/icon-192.png"><style>{CSS}</style></head><body><div class="w wb">{body}</div><script src="/pixel.js" defer></script></body></html>'
+    return f'<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060913"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://dzienniksnow.pl{path}"><meta property="og:type" content="article"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="https://dzienniksnow.pl{path}">{og}<meta property="og:locale" content="pl_PL">{extra}<link rel="icon" type="image/png" href="/icon-192.png"><style>{CSS}</style></head><body><div class="w wb">{body}</div><script src="/pixel.js" defer></script></body></html>'
 def hasz(p):
     h = p.get('hasztagi') or []
     return ('<p class="hash">' + ' '.join('#' + e(x.lstrip('#')) for x in h) + '</p>') if h else ''
@@ -102,16 +102,90 @@ def blocks(t):
         elif b[0] == 'p': o += f'<p>{e(b[1])}</p>'
         elif b[0] == 'li': o += '<ul>' + ''.join(f'<li>{e(x)}</li>' for x in b[1]) + '</ul>'
     return o
+
+import subprocess
+SITE = "https://dzienniksnow.pl"
+def jl(o): return '<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False, separators=(',', ':')) + '</script>'
+def crumbs(items):
+    return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": k+1, "name": n, "item": SITE + u} for k, (n, u) in enumerate(items)]}
+ORG = {"@type": "Organization", "name": "Dziennik Snów", "url": SITE + "/", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}}
+def seo_head(title, desc, path, img, pub=None, mod=None, crumb=(), kind="Article", slowa=None):
+    art = {"@type": kind, "headline": title[:110], "description": desc, "inLanguage": "pl-PL", "mainEntityOfPage": SITE + path,
+           "image": [SITE + img], "author": ORG, "publisher": ORG}
+    if pub: art["datePublished"] = pub
+    if mod or pub: art["dateModified"] = mod or pub
+    if slowa: art["keywords"] = ", ".join(slowa)
+    g = {"@context": "https://schema.org", "@graph": [art, crumbs(crumb)]}
+    return ('<!--seo--><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE}{img}">'
+            '<meta property="og:site_name" content="Dziennik Snów"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            + (f'<meta property="article:published_time" content="{pub}"><meta property="article:modified_time" content="{mod or pub}">' if pub else '')
+            + jl(g) + '<!--/seo-->')
+def git_date(path, first=False):
+    try:
+        a = ['git', '-C', R, 'log', '--format=%cs'] + (['--diff-filter=A'] if first else ['-1']) + ['--', path]
+        o = subprocess.run(a, capture_output=True, text=True).stdout.split()
+        return (o[-1] if first else o[0]) if o else None
+    except Exception: return None
+SENNIK = []
+for u in sorted(glob.glob(R + '/sennik/sen-*.html')):
+    t = open(u, encoding='utf-8').read(); m = re.search(r'<h1>(.*?)</h1>', t)
+    SENNIK.append((os.path.basename(u), html.unescape(re.sub('<.*?>', '', m.group(1))) if m else os.path.basename(u)))
+def sennik_blok(i):
+    pick = [SENNIK[(i*7+k*5) % len(SENNIK)] for k in range(6)] if SENNIK else []
+    if not pick: return ''
+    return ('<h2>Sprawdź w senniku</h2><p>Zajrzyj do <a href="/sennik/">sennika Dziennika Snów</a>: ' + ', '.join(f'<a href="/sennik/{a}">{e(t.lower() if t[:3]=="Sen" else t)}</a>' for a, t in pick) + '.</p>')
+
 for i, p in enumerate(P):
     obraz(p)
     rel = [x for x in P if x['slug'] != p['slug']][-3:]
     main = (f'<h1>{e(p["tytul"])}</h1><div class="meta">{e(p["data"])} · {e(p["kategoria"])}</div>'
-            f'<img class="hero" src="/blog/img/{p["slug"]}.jpg" alt="{e(p["tytul"])}">' + blocks(p['tresc']) + hasz(p) + CTA
+            f'<img class="hero" src="/blog/img/{p["slug"]}.jpg" alt="{e(p["tytul"])}">' + blocks(p['tresc']) + hasz(p) + sennik_blok(i) + CTA
             + ('<h2>Czytaj dalej</h2>' + ''.join(f'<a class="post" href="/blog/{r["slug"]}.html"><div><b>{e(r["tytul"])}</b><p>{e(r["opis"])}</p></div></a>' for r in rel) if rel else ''))
     body = '<nav><a href="/">Dziennik Snów</a> › <a href="/blog/">Blog</a></nav>' + lay(p["slug"], main)
-    open(f'{B}/{p["slug"]}.html', 'w', encoding='utf-8').write(page(p['tytul'] + ' | Dziennik Snów', p['opis'], f'/blog/{p["slug"]}.html', body, f'/blog/img/{p["slug"]}.jpg'))
+    open(f'{B}/{p["slug"]}.html', 'w', encoding='utf-8').write(page(p['tytul'] + ' | Dziennik Snów', p['opis'], f'/blog/{p["slug"]}.html', body, f'/blog/img/{p["slug"]}.jpg',
+        seo_head(p['tytul'], p['opis'], f'/blog/{p["slug"]}.html', f'/blog/img/{p["slug"]}.jpg', p['data'], None, [('Dziennik Snów', '/'), ('Blog', '/blog/'), (p['tytul'], f'/blog/{p["slug"]}.html')], "BlogPosting", p.get('hasztagi'))))
 lista = ''.join(f'<a class="post" href="/blog/{p["slug"]}.html"><img src="/blog/img/{p["slug"]}.jpg" alt="" loading="lazy"><div><b>{e(p["tytul"])}</b><p>{e(p["opis"])}</p><span class="meta">{e(p["data"])} · {e(p["kategoria"])}</span></div></a>' for p in reversed(P))
-open(f'{B}/index.html', 'w', encoding='utf-8').write(page('Blog o snach, psychologii i numerologii | Dziennik Snów', 'Artykuły o snach, Carlu Jungu, numerologii, Kronikach Akaszy i świadomym śnieniu. Praktyczne wskazówki, jak zapamiętywać i rozumieć swoje sny.', '/blog/', '<nav><a href="/">Dziennik Snów</a> › Blog</nav>' + lay(None, '<h1>Blog Dziennika Snów</h1><p>O snach, psychologii, numerologii i świadomym śnieniu.</p>' + lista + CTA)))
-urls = ['/', '/sennik/', '/blog/'] + [u.replace(R, '') for u in sorted(glob.glob(R + '/sennik/sen-*.html'))] + [f'/blog/{p["slug"]}.html' for p in P]
-open(R + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>https://dzienniksnow.pl{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+open(f'{B}/index.html', 'w', encoding='utf-8').write(page('Blog o snach, psychologii i numerologii | Dziennik Snów', 'Artykuły o snach, Carlu Jungu, numerologii, Kronikach Akaszy i świadomym śnieniu. Praktyczne wskazówki, jak zapamiętywać i rozumieć swoje sny.', '/blog/', '<nav><a href="/">Dziennik Snów</a> › Blog</nav>' + lay(None, '<h1>Blog Dziennika Snów</h1><p>O snach, psychologii, numerologii i świadomym śnieniu.</p>' + lista + CTA), None,
+    jl({"@context": "https://schema.org", "@graph": [{"@type": "Blog", "name": "Blog Dziennika Snów", "url": SITE + "/blog/", "inLanguage": "pl-PL", "publisher": ORG,
+        "blogPost": [{"@type": "BlogPosting", "headline": q['tytul'], "url": f'{SITE}/blog/{q["slug"]}.html', "datePublished": q['data']} for q in P]}, crumbs([('Dziennik Snów', '/'), ('Blog', '/blog/')])]})))
+
+# --- sennik: dane strukturalne, linki do bloga (idempotentnie, znaczniki <!--seo--> i <!--blog-->) ---
+def wstaw(t, tag, blok, przed):
+    t = re.sub(r'<!--%s-->.*?<!--/%s-->' % (tag, tag), '', t, flags=re.S)
+    return t.replace(przed, blok + przed, 1) if przed in t else t
+def blog_blok():
+    return '<!--blog--><h2>Z bloga Dziennika Snów</h2><p class="rel">' + ''.join(f'<a href="/blog/{r["slug"]}.html">{e(r["tytul"])}</a>' for r in reversed(P[-3:])) + '</p><!--/blog-->'
+lastmod = {}
+for u in ['/sennik/index.html'] + ['/sennik/' + a for a, _ in SENNIK]:
+    fp = R + u; t = open(fp, encoding='utf-8').read()
+    ti = html.unescape(re.search(r'<title>(.*?)</title>', t).group(1)); de = html.unescape(re.search(r'<meta name="description" content="(.*?)">', t).group(1))
+    path = u.replace('index.html', ''); pub = git_date('sennik' + u[7:], True); mod = git_date('sennik' + u[7:])
+    cr = [('Dziennik Snów', '/'), ('Sennik', '/sennik/')] + ([] if u.endswith('index.html') else [(ti.split(' – ')[0], path)])
+    t = wstaw(t, 'seo', seo_head(ti, de, path, '/og-image.png', pub, mod, cr, "Article" if not u.endswith('index.html') else "CollectionPage"), '</head>')
+    t = wstaw(t, 'blog', blog_blok(), '<script src="/pixel.js"')
+    t = t.replace('<script src="/pixel.js"', '<script src="/pixel.js"', 1)
+    open(fp, 'w', encoding='utf-8').write(t); lastmod[path] = mod
+# --- strona główna: canonical, tytuł, dane strukturalne (WebSite, aplikacja, FAQ) ---
+fp = R + '/index.html'; t = open(fp, encoding='utf-8').read()
+faq = re.findall(r'<details><summary>(.*?)</summary>\s*<p>(.*?)</p></details>', t, flags=re.S)
+home = {"@context": "https://schema.org", "@graph": [
+    {"@type": "WebSite", "name": "Dziennik Snów", "url": SITE + "/", "inLanguage": "pl-PL", "publisher": ORG},
+    ORG,
+    {"@type": "SoftwareApplication", "name": "Dziennik Snów", "applicationCategory": "LifestyleApplication", "operatingSystem": "Android, iOS, Web", "inLanguage": "pl-PL",
+     "url": SITE + "/", "image": SITE + "/og-image.png", "description": "Darmowy dziennik snów: nagrywaj sny głosem po przebudzeniu, odkrywaj symbole, numerologię i powracające motywy. Działa offline, bez rejestracji.",
+     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PLN"}},
+    {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": html.unescape(q.strip()), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub('<.*?>', '', a).strip())}} for q, a in faq]}]}
+blok = '<!--seo--><link rel="canonical" href="https://dzienniksnow.pl/"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:site_name" content="Dziennik Snów"><meta name="twitter:title" content="Dziennik Snów 🌙 Nagraj sen, zanim zniknie"><meta name="twitter:description" content="Twoje sny mówią więcej, niż myślisz. Nagraj je po przebudzeniu i odkryj symbole, cykle i ukryte przesłania. Za darmo, bez rejestracji."><meta name="twitter:image" content="https://dzienniksnow.pl/og-image.png">' + jl(home) + '<!--/seo-->'
+t = wstaw(t, 'seo', blok, '</head>')
+t = re.sub(r'<title>.*?</title>', '<title>Dziennik Snów – darmowy dziennik snów, sennik i numerologia</title>', t, count=1)
+t = re.sub(r'<meta name="description" content=".*?" />', '<meta name="description" content="Darmowy dziennik snów: nagraj sen głosem zaraz po przebudzeniu, poznaj symbole i powracające motywy. Sennik, numerologia, Kroniki Akaszy. Bez rejestracji." />', t, count=1)
+open(fp, 'w', encoding='utf-8').write(t)
+urls = ['/', '/sennik/', '/blog/'] + ['/sennik/' + a for a, _ in SENNIK] + [f'/blog/{p["slug"]}.html' for p in P]
+lm = {'/': max(lastmod.values()) if lastmod else None, '/blog/': P[-1]['data']}
+for p in P: lm[f'/blog/{p["slug"]}.html'] = p['data']
+for k, v in lastmod.items(): lm[k] = v
+for a, _ in SENNIK: lm.setdefault('/sennik/' + a, git_date('sennik/' + a))
+def lmx(u): return f'<lastmod>{lm[u]}</lastmod>' if lm.get(u) else ''
+open(R + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>https://dzienniksnow.pl{u}</loc>{lmx(u)}</url>\n' for u in urls) + '</urlset>\n')
 print(len(P), 'artykułów,', len(urls), 'adresów w sitemap')
