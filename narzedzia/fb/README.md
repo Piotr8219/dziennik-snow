@@ -1,7 +1,7 @@
 # Grafiki do postów na Facebooka (silnik stylów)
 
 Plik `grafiki.js` rysuje kwadratowe grafiki 1080×1080 w 8 różnych stylach: noc, swit, szmaragd, papier, zloto, morze, liczba, pytanie
-(podgląd: przyklady-stylow.jpg).
+(podgląd: przyklady-stylow.jpg). Dodatkowo 3 ilustracje bez dużego tekstu (gory, kosmos, lapacz; tekst opcjonalny, mały) — do postów „same obrazki” (podgląd: przyklady-ilustracji.jpg).
 
 Użycie (w stronie, np. przez javascript_tool w Meta Business Suite — wklej całą zawartość pliku, potem):
     const cv = dsGrafika({styl:'swit', l:['Dzień dobry,','*jaki sen Ci się śnił?'], p:'Zapisz go, zanim ucieknie'});
