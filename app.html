@@ -219,7 +219,7 @@
           <li>🧠 przesłanie snu w świetle psychologii Junga i mistyki</li>
           <li>🔢 połączenie z Twoją numerologią</li>
         </ul>
-        <p class="muted small" style="margin:8px 0 0;opacity:.8">Funkcja jest w przygotowaniu i ruszy w wersji Premium.</p>
+        <p class="muted small" style="margin:8px 0 0;opacity:.8">Funkcja jest w przygotowaniu.</p>
       </div>
 
       <div class="row between"><h2>Ostatnie sny</h2></div>
@@ -280,7 +280,7 @@
       <div class="card ai-card">
         <b>✨ Analiza AI</b>
         <p class="muted small" style="margin:4px 0 10px">Porządkuje Twój zapis, wyjaśnia symbole i szuka powiązań z Twoimi wcześniejszymi snami. Spojrzenie psychologii snu, Carla Junga, symboliki i mistyki (Dolores Cannon). Bez zmyślania.</p>
-        <button class="btn full" id="aiBtn">✨ Analiza AI · wkrótce w Premium</button>
+        <button class="btn full" id="aiBtn">✨ Analiza AI · wkrótce</button>
         <p class="muted small" style="margin-top:6px">1 analiza AI dziennie. Masz kilka snów? W <b>Historii</b> zaznacz je i przeanalizuj razem w jednej analizie.</p>
         <div id="aiOut"></div>
       </div>
@@ -1063,7 +1063,7 @@
   function urzadzenie() { let u = LS.get("urz", null); if (!u) { u = uid() + uid(); LS.set("urz", u); } return u; }
   function renderAI(ai) {
     const out = $("aiOut");
-    if (!ai) { out.innerHTML = ""; $("aiBtn").textContent = "✨ Analiza AI · wkrótce w Premium"; return; }
+    if (!ai) { out.innerHTML = ""; $("aiBtn").textContent = "✨ Analiza AI · wkrótce"; return; }
     const w = ai.wynik || {}, L = a => Array.isArray(a) ? a : [];
     const sek = (tyt, html) => html ? `<div class="ai-sec"><h4>${tyt}</h4>${html}</div>` : "";
     out.innerHTML =
@@ -1101,7 +1101,7 @@
   }
   const AI_WLACZONE = false; // analizy AI wyłączone (wersja Premium wkrótce)
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#aiZapowiedz")) aiWkrotce(); });
-  function aiWkrotce() { okno({ ikona: "✨", tytul: "Analiza AI – wkrótce", tekst: "Analiza snów przez AI pojawi się wkrótce w wersji Premium.\n\nNa razie możesz zapisywać sny, czytać numerologię i korzystać z całej reszty za darmo 🌙", tak: "Rozumiem" }); }
+  function aiWkrotce() { okno({ ikona: "✨", tytul: "Analiza AI – wkrótce", tekst: "Analiza snów przez AI pojawi się wkrótce.\n\nNa razie możesz zapisywać sny, czytać numerologię i korzystać z całej reszty za darmo 🌙", tak: "Rozumiem" }); }
   async function aiWyslij(body) {
     const r = await fetch(AI_URL, { method: "POST", headers: { apikey: AI_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
