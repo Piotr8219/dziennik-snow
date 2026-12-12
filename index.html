@@ -931,13 +931,35 @@
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalacja = e; if (!inst.hidden) rysuj(); });
     window.addEventListener("appinstalled", () => { instalacja = null; pokazGotowe(); });
 
+    function nazwaAplikacji() { return /Instagram/i.test(ua) ? "Instagram" : /FBAN|FBAV|Messenger/i.test(ua) ? "Facebook" : /WhatsApp/i.test(ua) ? "WhatsApp" : "innej aplikacji"; }
+    function linkPrzegladarki() {
+      const cel = location.host + location.pathname + "#instaluj";
+      return jestIOS ? "x-safari-https://" + cel : "intent://" + cel + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
+    }
+    // Pasek od razu po wejściu z Instagrama/Facebooka/WhatsAppa na telefonie
+    if (wAplikacji && (jestIOS || jestAndroid)) {
+      const pasek = document.createElement("div");
+      pasek.id = "pasekApka";
+      pasek.innerHTML = `<div style="flex:1;min-width:0"><b>🌙 Chcesz mieć Dziennik Snów na telefonie?</b><br><span style="opacity:.85">Otwórz stronę w ${jestIOS ? "Safari" : "Chrome"} i dodaj ikonę na ekran – za darmo, 10 sekund.</span></div>
+        <a href="${linkPrzegladarki()}" style="background:#f59e0b;color:#1a1033;font-weight:700;border-radius:10px;padding:9px 12px;text-decoration:none;white-space:nowrap">Otwórz ›</a>
+        <button type="button" aria-label="Instrukcja" style="background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 10px">?</button>`;
+      pasek.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:9998;display:flex;gap:10px;align-items:center;background:rgba(30,20,60,.97);border:1px solid rgba(245,158,11,.55);color:#fff;border-radius:16px;padding:12px 14px;font-size:.9rem;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.45)";
+      document.addEventListener("DOMContentLoaded", () => {
+        document.body.appendChild(pasek);
+        pasek.querySelector("button").onclick = () => otworz();
+      });
+      if (document.readyState !== "loading") { document.body.appendChild(pasek); pasek.querySelector("button").onclick = () => otworz(); }
+    }
+
     const krok = (n, html) => `<div class="krok"><span class="n">${n}</span><div>${html}</div></div>`;
     const btnKopiuj = `<button class="btn-secondary" id="instKopiuj">📋 Skopiuj link</button>`;
     function rysuj() {
       document.querySelectorAll("#instTabs button").forEach(b => b.classList.toggle("on", b.dataset.p === platforma));
       let h = "";
       if (wAplikacji && platforma !== "desktop") {
-        h = `<p style="margin-bottom:12px">Otworzyłeś stronę wewnątrz innej aplikacji (np. WhatsApp albo Facebook). Instalacja działa tylko w zwykłej przeglądarce:</p>` +
+        h = `<p style="margin-bottom:12px">Otworzyłeś stronę wewnątrz aplikacji ${nazwaAplikacji()}. Instalacja działa w zwykłej przeglądarce – to zajmie chwilę:</p>` +
+          `<a class="btn-primary" href="${linkPrzegladarki()}" style="text-decoration:none;display:block;text-align:center;margin-bottom:14px">🌐 Otwórz w ${platforma === "ios" ? "Safari" : "Chrome"}</a>` +
+          `<p style="margin-bottom:10px;color:var(--text-muted);font-size:.9rem">Przycisk nie zadziałał? Zrób to ręcznie:</p>` +
           krok(1, `Dotknij <span class="ico">⋮</span> albo <span class="ico">…</span> w rogu ekranu.`) +
           krok(2, platforma === "ios" ? `Wybierz <b>„Otwórz w Safari”</b>.` : `Wybierz <b>„Otwórz w Chrome”</b> (lub „Otwórz w przeglądarce”).`) +
           krok(3, `Kliknij tam ponownie <b>„Pobierz aplikację”</b>.`) + btnKopiuj;
