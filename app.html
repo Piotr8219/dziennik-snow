@@ -713,7 +713,7 @@
     if (!snId) {
       const now = Date.now();
       snId = uid();
-      await dbPut("sny", { id: snId, created: now, updated: now, title: "Sen z " + fmtShort(now), notes: [], tags: [], akasza: "" });
+      await dbPut("sny", { id: snId, created: now, updated: now, title: "Sen z " + fmtShort(now), notes: [], tags: [], akasza: "" }); if (!LS.get("pierwszy_sen")) { LS.set("pierwszy_sen", true); window.dsZdarzenie && window.dsZdarzenie("nowy_sen"); }
     }
     await dbPut("nagrania", { id: uid(), snId, blob, mime: blob.type, dur, created: Date.now() });
     const sen = await dbGet("sny", snId); sen.updated = Date.now(); await dbPut("sny", sen);
@@ -727,7 +727,7 @@
   $("writeBtn").onclick = async () => {
     if (tworze) return; tworze = true; setTimeout(() => tworze = false, 1500);
     const now = Date.now(), id = uid();
-    await dbPut("sny", { id, created: now, updated: now, title: "Sen z " + fmtShort(now), notes: [], tags: [], akasza: "" });
+    await dbPut("sny", { id, created: now, updated: now, title: "Sen z " + fmtShort(now), notes: [], tags: [], akasza: "" }); if (!LS.get("pierwszy_sen")) { LS.set("pierwszy_sen", true); window.dsZdarzenie && window.dsZdarzenie("nowy_sen"); }
     await openDream(id); $("noteBox").hidden = false; $("noteText").focus();
   };
 
@@ -1340,5 +1340,6 @@
   })();
   </script>
   <script src="stat.js" defer></script>
+  <script>try { if (localStorage.getItem("ds_cookies_zgoda") === "tak") { const s = document.createElement("script"); s.src = "/pixel.js"; s.defer = true; document.head.appendChild(s); } } catch (e) {}</script>
 </body>
 </html>
