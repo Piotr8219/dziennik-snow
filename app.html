@@ -209,6 +209,19 @@
         <button class="btn ghost" id="writeBtn">✍️ Wolę napisać</button>
       </div>
 
+      <div class="card ai-card" id="aiZapowiedz" role="button" tabindex="0" style="margin-bottom:22px;cursor:pointer;position:relative;overflow:hidden">
+        <span style="position:absolute;top:12px;right:12px;background:linear-gradient(135deg,#a855f7,#f59e0b);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:99px">🔒 WKRÓTCE</span>
+        <b style="font-size:1.05rem">✨ AI analizuje Twoje sny</b>
+        <p class="muted small" style="margin:6px 0 10px;padding-right:70px">Sztuczna inteligencja przeczyta Twój sen i pokaże, co może znaczyć.</p>
+        <ul class="small" style="padding-left:18px;display:grid;gap:5px;margin:0 0 4px">
+          <li>🔮 symbole ze snu i ich znaczenie</li>
+          <li>🔁 powracające motywy z wielu snów naraz</li>
+          <li>🧠 przesłanie snu w świetle psychologii Junga i mistyki</li>
+          <li>🔢 połączenie z Twoją numerologią</li>
+        </ul>
+        <p class="muted small" style="margin:8px 0 0;opacity:.8">Funkcja jest w przygotowaniu i ruszy w wersji Premium.</p>
+      </div>
+
       <div class="row between"><h2>Ostatnie sny</h2></div>
       <div id="todayAI"></div>
       <div id="recentList"></div>
@@ -1087,6 +1100,7 @@
     };
   }
   const AI_WLACZONE = false; // analizy AI wyłączone (wersja Premium wkrótce)
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#aiZapowiedz")) aiWkrotce(); });
   function aiWkrotce() { okno({ ikona: "✨", tytul: "Analiza AI – wkrótce", tekst: "Analiza snów przez AI pojawi się wkrótce w wersji Premium.\n\nNa razie możesz zapisywać sny, czytać numerologię i korzystać z całej reszty za darmo 🌙", tak: "Rozumiem" }); }
   async function aiWyslij(body) {
     const r = await fetch(AI_URL, { method: "POST", headers: { apikey: AI_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
