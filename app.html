@@ -219,6 +219,8 @@
         <span class="chip" id="homeYear"></span>
       </div>
 
+      <div style="text-align:right;margin:-4px 0 8px"><button class="chip" id="updHome" style="cursor:pointer;font-family:inherit;background:rgba(255,255,255,.07);color:#e5e7eb;border-color:rgba(255,255,255,.18)">🔄 Uaktualnij</button></div>
+
       <div id="backupBanner"></div>
 
       <div class="rec-wrap">
@@ -1551,6 +1553,7 @@
   $("sndVol").oninput = () => { if (gain) gain.gain.setTargetAtTime($("sndVol").value / 100, AC.currentTime, 0.1); };
   $("sndTimer").onchange = () => { if (sndId) { clearTimeout(sndTimeout); const m = +$("sndTimer").value; if (m) sndTimeout = setTimeout(() => stopSnd(true), m * 60000); } };
 
+  $("updHome").onclick = () => $("updBtn").click();
   $("updBtn").onclick = async () => {
     $("updBtn").disabled = true; $("updBtn").textContent = "Aktualizuję…";
     try { if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
@@ -1558,7 +1561,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-16-6";
+  const APP_V = "2026-12-16-7";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
