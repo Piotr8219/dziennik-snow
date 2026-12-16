@@ -1487,8 +1487,8 @@
   /* --- dźwięki (Web Audio) --- */
   const DZW = [
     ["Natura i szum", [["🌧️","Deszcz","rain"],["🌊","Fale","waves"],["🌫️","Szum biały","white"],["🟤","Szum brązowy (głęboki)","brown"]]],
-    ["Czakry (ton po kliknięciu)", [["🔴","Czakra podstawy · 396 Hz","t396"],["🟠","Czakra sakralna · 417 Hz","t417"],["🟡","Czakra splotu słonecznego · 528 Hz","t528"],["🟢","Czakra serca · 639 Hz","t639"],["🔵","Czakra gardła · 741 Hz","t741"],["🟣","Czakra trzeciego oka · 852 Hz","t852"],["⚪","Czakra korony · 963 Hz","t963"]]],
-    ["Tony relaksacyjne", [["🎵","174 Hz","t174"],["🎵","285 Hz","t285"],["🎵","432 Hz","t432"]]],
+    ["Czakry (ton po kliknięciu)", [["🔴","Czakra podstawy · 396 Hz","t396","Stabilność i grunt"],["🟠","Czakra sakralna · 417 Hz","t417","Zmiana i kreatywność"],["🟡","Czakra splotu słonecznego · 528 Hz","t528","Siła i energia"],["🟢","Czakra serca · 639 Hz","t639","Miłość i relacje"],["🔵","Czakra gardła · 741 Hz","t741","Wyrażanie siebie"],["🟣","Czakra trzeciego oka · 852 Hz","t852","Intuicja i wgląd"],["⚪","Czakra korony · 963 Hz","t963","Duchowość i jedność"]]],
+    ["Tony relaksacyjne", [["🎵","174 Hz","t174","Ukojenie i bezpieczeństwo"],["🎵","285 Hz","t285","Regeneracja i odnowa"],["🎵","432 Hz","t432","Ciepły spokój"]]],
     ["Rytmy dudnieniowe (tylko na słuchawkach)", [["🎧","Delta ~2 Hz (głęboki sen)","b2"],["🎧","Theta ~5 Hz (senność)","b5"],["🎧","Alfa ~10 Hz (spokój)","b10"]]]
   ];
   let AC = null, gain = null, nodes = [], sndId = null, sndTimeout = null, sndEnd = 0, sndTick = null;
@@ -1538,7 +1538,7 @@
   }
   function renderSndMarks() { document.querySelectorAll("#sndList .snd").forEach(b => b.classList.toggle("on", b.dataset.id === sndId)); }
   function renderSnd() {
-    $("sndList").innerHTML = DZW.map(g => `<div class="sndgrp">${g[0]}</div>` + g[1].map(x => `<button class="snd" data-id="${x[2]}"><span style="font-size:1.4rem">${x[0]}</span><b>${x[1]}</b></button>`).join("")).join("");
+    $("sndList").innerHTML = DZW.map(g => `<div class="sndgrp">${g[0]}</div>` + g[1].map(x => `<button class="snd" data-id="${x[2]}"><span style="font-size:1.4rem">${x[0]}</span><span><b>${x[1]}</b>${x[3] ? `<small>${x[3]}</small>` : ""}</span></button>`).join("")).join("");
     document.querySelectorAll("#sndList .snd").forEach(b => b.onclick = () => startSnd(b.dataset.id));
     renderSndMarks();
   }
