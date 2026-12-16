@@ -399,6 +399,11 @@
     <section class="view" id="v-set">
       <h1 style="margin-bottom:14px">Ustawienia</h1>
       <div class="card">
+        <b>🔄 Uaktualnij apkę</b>
+        <p class="muted small" style="margin:6px 0 10px" id="updInfo">Pobierze najnowszą wersję. Twoje sny zostają bez zmian.</p>
+        <button class="btn full" id="updBtn">🔄 Uaktualnij</button>
+      </div>
+      <div class="card">
         <b>💜 Poleć znajomemu</b>
         <p class="muted small" style="margin:6px 0 10px">Znasz kogoś, kto zapamiętuje sny? Wyślij mu link do Dziennika Snów.</p>
         <button class="btn full" id="shareApp">📤 Poleć Dziennik Snów</button>
@@ -1546,8 +1551,15 @@
   $("sndVol").oninput = () => { if (gain) gain.gain.setTargetAtTime($("sndVol").value / 100, AC.currentTime, 0.1); };
   $("sndTimer").onchange = () => { if (sndId) { clearTimeout(sndTimeout); const m = +$("sndTimer").value; if (m) sndTimeout = setTimeout(() => stopSnd(true), m * 60000); } };
 
+  $("updBtn").onclick = async () => {
+    $("updBtn").disabled = true; $("updBtn").textContent = "Aktualizuję…";
+    try { if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.update(); } catch (e) {}
+    location.reload();
+  };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-16-5";
+  const APP_V = "2026-12-16-6";
+  $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
     if (!force && Date.now() - ostSprawdz < 120000) return;
@@ -1558,8 +1570,8 @@
       if (m && m[1] !== APP_V && !$("updBar")) {
         const d = document.createElement("div"); d.id = "updBar";
         d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;padding:12px 16px;border-radius:14px;text-align:center;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4)";
-        d.textContent = "✨ Jest nowa wersja apki. Dotknij, by odświeżyć";
-        d.onclick = () => location.reload();
+        d.innerHTML = "✨ Jest nowa wersja apki<br><span style=\"font-weight:400;font-size:.85rem\">Dotknij, by uaktualnić</span>";
+        d.onclick = () => $("updBtn").click();
         document.body.appendChild(d);
       }
     } catch (e) {}
