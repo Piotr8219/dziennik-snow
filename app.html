@@ -151,6 +151,28 @@
     nav.tabs button.on { color: #fff; }
     nav.tabs button.on b { filter: drop-shadow(0 0 8px rgba(168,85,247,.9)); }
     nav.tabs.hide { display: none; }
+    /* ODKRYWAJ */
+    .tiles { display:grid; gap:12px; margin-top:14px; }
+    .tile { display:flex; align-items:center; gap:14px; text-align:left; width:100%; padding:16px; border-radius:18px; border:1px solid var(--border); background:var(--card); color:#fff; font-family:inherit; cursor:pointer; }
+    .tile .ti { font-size:2rem; width:52px; height:52px; display:grid; place-items:center; border-radius:16px; background:linear-gradient(135deg,rgba(99,102,241,.35),rgba(168,85,247,.35)); }
+    .tile .ti { flex:none; } .tile > div:last-child { flex:1; min-width:0; }
+    .tile b { display:block; font-size:1.05rem; } .tile span { color:var(--muted); font-size:.85rem; }
+    .opane { display:none; } .opane.on { display:block; }
+    .sres { border:1px solid var(--border); border-radius:16px; padding:14px; background:var(--card); margin-top:10px; }
+    .sres h3 { font-size:1.05rem; margin-bottom:4px; color:#fcd34d; }
+    .sres .k { background:rgba(255,255,255,.05); border-radius:12px; padding:10px 12px; margin-top:8px; font-size:.92rem; }
+    .sres a { color:#fcd34d; }
+    .pbar { height:8px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; margin:8px 0 4px; } .pbar i { display:block; height:100%; background:linear-gradient(90deg,#6366f1,#a855f7); }
+    .les { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; border-radius:14px; border:1px solid var(--border); background:var(--card); color:#fff; font-family:inherit; cursor:pointer; }
+    .les.done { border-color:rgba(34,197,94,.5); } .les small { color:var(--muted); display:block; }
+    .lbody p, .lbody ul, .lbody ol { margin:10px 0; color:#e5e7eb; line-height:1.6; } .lbody ul, .lbody ol { padding-left:20px; }
+    .task { background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4); border-radius:14px; padding:12px 14px; margin:14px 0; }
+    .badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; } .badge { padding:4px 10px; border-radius:99px; font-size:.78rem; background:rgba(255,255,255,.08); opacity:.45; } .badge.on { opacity:1; background:rgba(245,158,11,.2); color:#fcd34d; }
+    .snd { display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; margin-bottom:8px; border-radius:14px; border:1px solid var(--border); background:var(--card); color:#fff; font-family:inherit; cursor:pointer; text-align:left; }
+    .snd.on { border-color:rgba(168,85,247,.8); background:rgba(168,85,247,.2); } .snd small { color:var(--muted); display:block; }
+    .sndgrp { margin:16px 0 6px; font-size:.85rem; color:var(--muted); }
+    .moonchip { font-size:.8rem; color:var(--muted); }
+
 
     /* URODZINY */
     .bday { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 30%, #3b1d6e, #060913 70%); text-align: center; }
@@ -296,6 +318,60 @@
     </section>
 
     <!-- ============ NUMEROLOGIA ============ -->
+
+    <!-- ============ ODKRYWAJ ============ -->
+    <section class="view" id="v-odk">
+      <div class="opane on" id="op-main">
+        <h1>Odkrywaj</h1>
+        <p class="muted small">Sennik, nauka świadomego śnienia i dźwięki do zasypiania.</p>
+        <div class="tiles">
+          <button class="tile" data-op="sen"><div class="ti">🔮</div><div><b>Sennik</b><span>Wpisz, co Ci się śniło, a pokażę znaczenie</span></div></button>
+          <button class="tile" data-op="akad"><div class="ti">🎓</div><div><b>Akademia Świadomego Śnienia</b><span>7 krótkich lekcji, po jednej dziennie</span></div></button>
+          <button class="tile" data-op="snd"><div class="ti">🎧</div><div><b>Dźwięki do zasypiania</b><span>Deszcz, fale, szum i tony o wybranej częstotliwości</span></div></button>
+        </div>
+      </div>
+
+      <div class="opane" id="op-sen">
+        <button class="back" data-op="main">← Odkrywaj</button>
+        <h1 style="margin:8px 0">🔮 Sennik</h1>
+        <p class="muted small" style="margin-bottom:10px">Napisz, co Ci się śniło, np. „deszcz”, „latałem nad lasem”, „pies”, „spóźniłem się na pociąg”.</p>
+        <input id="senQ" placeholder="Co Ci się śniło?" autocomplete="off" />
+        <div id="senOut"></div>
+      </div>
+
+      <div class="opane" id="op-akad">
+        <button class="back" data-op="main">← Odkrywaj</button>
+        <h1 style="margin:8px 0">🎓 Akademia Świadomego Śnienia</h1>
+        <div class="muted small" id="akProg"></div>
+        <div class="pbar"><i id="akBar" style="width:0"></i></div>
+        <div class="badges" id="akBadges"></div>
+        <div id="akList" style="margin-top:14px"></div>
+        <p class="muted small" style="margin-top:10px">Świadome śnienie to umiejętność, która rozwija się tygodniami. To ćwiczenie uważności i ciekawości, nie obietnica efektu po jednej nocy.</p>
+      </div>
+
+      <div class="opane" id="op-les">
+        <button class="back" data-op="akad">← Lekcje</button>
+        <h1 id="lesT" style="margin:8px 0"></h1>
+        <div class="lbody" id="lesB"></div>
+        <div class="task"><b>🎯 Zadanie na dziś</b><p id="lesTask" style="margin-top:4px"></p></div>
+        <button class="btn full" id="lesDone">✅ Zrobione</button>
+      </div>
+
+      <div class="opane" id="op-snd">
+        <button class="back" data-op="main">← Odkrywaj</button>
+        <h1 style="margin:8px 0">🎧 Dźwięki do zasypiania</h1>
+        <p class="muted small">Zostaw ekran włączony i ustaw timer. Dźwięki działają bez internetu.</p>
+        <div class="card" style="margin-top:12px">
+          <div class="row between"><b id="sndNow">Nic nie gra</b><button class="btn ghost" id="sndStop">⏹ Stop</button></div>
+          <label>Głośność</label><input type="range" id="sndVol" min="0" max="100" value="50" style="padding:0" />
+          <label>Wyłącz po</label>
+          <select id="sndTimer"><option value="0">Bez timera</option><option value="15">15 minut</option><option value="30" selected>30 minut</option><option value="60">60 minut</option></select>
+        </div>
+        <div id="sndList"></div>
+        <p class="muted small" style="margin-top:12px">Tony o różnych częstotliwościach to dźwięki relaksacyjne i klimat do zasypiania. Nie są lekiem i nie ma dowodów naukowych na leczenie nimi. Rytmy dudnieniowe (binauralne) działają tylko na słuchawkach.</p>
+      </div>
+    </section>
+
     <section class="view" id="v-num">
       <h1 style="margin-bottom:14px">Numerologia</h1>
       <div class="card num-click" id="lpCard"><div class="num-big"><div class="num-circle" id="lpNum"></div><div><div class="master" id="lpMaster"></div><b>Droga Życia</b><p class="muted small" id="lpText"></p><span class="ni-more">Dotknij, aby przeczytać więcej ›</span></div></div></div>
@@ -386,6 +462,7 @@
   <nav class="tabs hide" id="tabs">
     <button data-v="home" class="on"><b>🌙</b>Dziś</button>
     <button data-v="list"><b>📖</b>Historia</button>
+    <button data-v="odk"><b>🧭</b>Odkrywaj</button>
     <button data-v="num"><b>🔢</b>Numerologia</button>
     <button data-v="set"><b>⚙️</b>Ustawienia</button>
   </nav>
@@ -669,6 +746,7 @@
     if (v !== "list") { trybWyboru = false; wybor.clear(); $("selBar").hidden = true; }
     if (v === "home") renderHome();
     if (v === "list") renderList();
+    if (v === "odk") renderOdk();
     if (v === "num") renderNum();
     if (v === "set") renderSet();
   }
@@ -754,6 +832,7 @@
     $("homeDate").textContent = fmtDate(Date.now());
     const py = personalYear(p.data, new Date().getFullYear());
     $("homeYear").textContent = `✨ Rok Osobisty ${py}`;
+    { const f = faza(Date.now()); $("homeDate").textContent = fmtDate(Date.now()) + " · " + f.ic + " " + f.nazwa; }
     const sny = (await dbAll("sny")).sort((a, b) => b.created - a.created);
     $("recentList").innerHTML = sny.length ? "" : `<div class="empty">Tu pojawią się Twoje sny.<br>Jutro rano dotknij mikrofonu 🌙</div>`;
     const dzis = sny.filter(s => dzisKlucz(new Date(s.created)) === dzisKlucz());
@@ -868,7 +947,7 @@
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-dream"));
     current = "dream"; window.scrollTo(0, 0);
     $("dTitle").value = s.title;
-    $("dDate").textContent = fmtDate(s.created) + ", " + fmtTime(s.created);
+    $("dDate").textContent = fmtDate(s.created) + ", " + fmtTime(s.created) + " · " + faza(s.created).ic + " " + faza(s.created).nazwa;
     $("noteBox").hidden = true; $("noteText").value = "";
     $("dAkasza").hidden = !LS.get("akasza", false);
     $("akaszaNote").value = s.akasza || "";
@@ -1335,6 +1414,136 @@
     addEventListener("resize", size); document.addEventListener("visibilitychange", () => !document.hidden && draw());
     size(); draw();
   })();
+
+
+  /* =====================================================
+     ODKRYWAJ: SENNIK, AKADEMIA, DŹWIĘKI, KSIĘŻYC
+     ===================================================== */
+  const SENNIK = [{"s":"bylym-partnerze","t":"Sen o byłym partnerze","i":"Były partner we śnie rzadko oznacza powrót do związku. Częściej to symbol tego, czego ta relacja Cię nauczyła, albo emocji, które wciąż wymagają uwagi.","k":[["Rozmowa z byłym","Często pozwala domknąć sprawy i poczuć spokój."],["Czułość lub tęsknota","Może dotyczyć potrzeby bliskości, nie samej osoby."],["Obojętność","Bywa znakiem, że ta sprawa jest już za Tobą."]],"q":["Czego Cię ta relacja nauczyła?","Czego dziś potrzebujesz w związkach?","Co chciałbyś sobie wybaczyć?"],"w":["ex","byly","byla","partner","partnerka","eks","zwiazek","rozstanie"]},{"s":"ciazy","t":"Sen o ciąży","i":"Ciąża we śnie nie musi oznaczać dziecka. Częściej mówi o czymś, co w Tobie dojrzewa: pomyśle, projekcie albo nowym etapie życia.","k":[["Własna ciąża","Często symbolizuje nowy początek i coś, co powoli się rozwija."],["Cudza ciąża","Może pokazywać, że ktoś w Twoim otoczeniu przechodzi zmianę, albo Twoje własne pragnienia."],["Poród","Bywa obrazem ukończenia ważnego etapu i wprowadzenia nowego w świat."]],"q":["Co w Tobie teraz dojrzewa?","Jaki pomysł chce przyjść na świat?","Czego potrzebujesz, żeby o to zadbać?"],"w":["ciaza","ciazy","w ciazy","dziecko pod sercem","brzuch"]},{"s":"deszczu","t":"Sen o deszczu","i":"Deszcz kojarzy się z oczyszczeniem, płodnością i spokojnym smutkiem, po którym przychodzi odnowa.","k":[["Łagodny deszcz","Często oznacza oczyszczenie i ukojenie."],["Ulewa","Może pokazywać silne emocje, które chcą wypłynąć."],["Deszcz i słońce","Bywa symbolem nadziei po trudniejszym czasie."]],"q":["Co chcesz z siebie zmyć?","Czego potrzebujesz, żeby poczuć ukojenie?","Co rośnie po tym deszczu?"],"w":["deszcz","ulewa","burza","krople"]},{"s":"domu","t":"Sen o domu","i":"Dom to jeden z najważniejszych symboli w psychologii. Jung widział w nim obraz własnej osoby, a pokoje to różne części naszego wnętrza.","k":[["Znany dom z dzieciństwa","Często pokazuje wspomnienia, korzenie i to, co ukształtowało Twoje poczucie bezpieczeństwa."],["Nieznane pokoje","Mogą oznaczać nowe możliwości i talenty, których jeszcze nie odkryłeś."],["Remont lub porządki","Bywa zapowiedzią zmian i porządkowania własnego wnętrza."]],"q":["Który pokój zapamiętałeś najbardziej?","Jak czułeś się w tym domu?","Co w Twoim życiu prosi o odnowienie?"],"w":["dom","mieszkanie","pokoj","pokoje","wnetrze"]},{"s":"drodze","t":"Sen o drodze","i":"Droga to jeden z najstarszych symboli życia. Kierunek, nawierzchnia i towarzysze podróży pokazują, jak wygląda Twoja ścieżka.","k":[["Prosta droga","Zwykle oznacza jasny kierunek."],["Rozdroże","Może pokazywać ważny wybór, który wymaga czasu."],["Droga w mgle","Bywa obrazem niepewności, w której pomaga jeden krok naraz."]],"q":["Dokąd idziesz?","Kto idzie z Tobą?","Jaka decyzja stoi przed Tobą?"],"w":["droga","ulica","szlak","sciezka","podroz","blakanie","zgubienie","zgubic","zagubienie"]},{"s":"dziecku","t":"Sen o dziecku","i":"Dziecko we śnie bywa symbolem niewinności, nowych możliwości oraz Twojej własnej wewnętrznej części, która potrzebuje troski.","k":[["Dziecko uśmiechnięte","Często oznacza radość i nowe możliwości."],["Dziecko zagubione","Może mówić o potrzebie zaopiekowania się własnymi uczuciami."],["Opieka nad dzieckiem","Bywa zaproszeniem do czułości wobec siebie."]],"q":["Co czułeś wobec dziecka?","Jaka część Ciebie prosi o uwagę?","Co sprawia Ci prawdziwą radość?"],"w":["dziecko","dzieci","syn","corka","niemowle","noworodek","maluch"]},{"s":"egzaminie","t":"Sen o egzaminie","i":"Sen o egzaminie wraca nawet po latach od szkoły. Zwykle nie dotyczy szkoły, ale sytuacji, w której czujesz się oceniany albo chcesz się wykazać.","k":[["Brak przygotowania","Często pokazuje poczucie, że wymagania są duże, i potrzebę wiary we własne umiejętności."],["Zapomniane odpowiedzi","Bywa związane z perfekcjonizmem i troską o wynik."],["Zdany egzamin","Zwykle łączy się z poczuciem, że sobie radzisz."]],"q":["Gdzie w życiu czujesz się oceniany?","Co możesz sobie dziś pochwalić?","Czego naprawdę od siebie oczekujesz?"],"w":["egzamin","matura","test","szkola","sprawdzian","szkole","klasa","nauczyciel"]},{"s":"gorach","t":"Sen o górach","i":"Góry symbolizują cele, wyzwania i perspektywę. Wspinaczka to droga, a widok ze szczytu to nowe spojrzenie.","k":[["Wspinanie się","Często pokazuje dążenie do celu i wytrwałość."],["Szczyt i widok","Może oznaczać dystans, mądrość i poczucie spełnienia."],["Trudna droga","Bywa zaproszeniem do rozbicia dużego celu na mniejsze kroki."]],"q":["Jaki cel jest dla Ciebie teraz ważny?","Co dodaje Ci sił w drodze?","Jaki będzie pierwszy mały krok?"],"w":["gory","gora","szczyt","wspinaczka","skaly"]},{"s":"kocie","t":"Sen o kocie","i":"Kot to symbol niezależności, intuicji i tajemnicy. Nocne zwierzę dobrze pasuje do świata snów.","k":[["Łagodny kot","Często oznacza spokój, intuicję i potrzebę zadbania o własne granice."],["Czarny kot","W polskiej tradycji ma znaczenie przesądne, ale psychologicznie bywa symbolem tajemnicy i nieświadomych treści."],["Kot polujący","Może mówić o wyczuciu i skupieniu na tym, czego pragniesz."]],"q":["Co podpowiada Ci intuicja?","Gdzie potrzebujesz niezależności?","Co chce wyjść z cienia?"],"w":["kot","koty","kotek","kocur"]},{"s":"lataniu","t":"Sen o lataniu","i":"Latanie to jeden z najbardziej radosnych motywów snów. Wiele osób opisuje je jako poczucie wolności i lekkości, a czasem jako wstęp do świadomego śnienia.","k":[["Lekkie unoszenie się","Często łączy się z poczuciem wolności, sprawczości i oderwania od codziennych obowiązków."],["Latanie wysoko nad miastem","Może oznaczać szersze spojrzenie na własne sprawy i dystans do tego, co wydawało się ważne."],["Trudność w utrzymaniu lotu","Bywa sygnałem, że potrzebujesz wsparcia albo więcej wiary we własne siły."]],"q":["Co czułeś w trakcie lotu?","Dokąd leciałeś albo chciałeś lecieć?","Gdzie w życiu chciałbyś poczuć więcej wolności?"],"w":["latanie","lot","lecenie","fruwanie","szybowanie","lewitacja","samolot"]},{"s":"lesie","t":"Sen o lesie","i":"Las w snach to symbol nieznanego i nieświadomości, ale też spokoju i natury. Wiele opowieści zaczyna się właśnie w lesie.","k":[["Spokojny spacer","Często oznacza potrzebę wyciszenia i kontaktu z naturą."],["Zgubienie się","Może mówić o szukaniu drogi i o decyzji, która jeszcze dojrzewa."],["Polana lub światło","Bywa obrazem odnalezionej jasności i nowego kierunku."]],"q":["Jak czułeś się w lesie?","Dokąd prowadziła ścieżka?","Czego szukasz w tym okresie?"],"w":["las","lasy","drzewa","drzewo","puszcza"]},{"s":"lustrze","t":"Sen o lustrze","i":"Lustro to symbol samopoznania. Odbicie pokazuje, jak siebie widzisz, i bywa początkiem rozmowy z własnym wnętrzem.","k":[["Wyraźne odbicie","Często oznacza jasne spojrzenie na siebie."],["Zniekształcone odbicie","Może pokazywać, że obraz siebie wymaga łagodności."],["Ktoś inny w lustrze","Bywa zaproszeniem do poznania nowej części siebie."]],"q":["Co zobaczyłeś w odbiciu?","Jak patrzysz na siebie w ostatnim czasie?","Co chciałbyś w sobie docenić?"],"w":["lustro","odbicie","lustra"]},{"s":"nagosci","t":"Sen o nagości","i":"Bycie nagim w miejscu publicznym to częsty sen. Mówi o autentyczności i o tym, jak bardzo pozwalamy sobie być sobą.","k":[["Wstyd i zakłopotanie","Często łączy się z obawą przed oceną i z pragnieniem akceptacji."],["Spokój mimo nagości","Może oznaczać wewnętrzną swobodę i akceptację siebie."],["Brak reakcji innych","Pokazuje, że ludzie często dostrzegają mniej, niż nam się wydaje."]],"q":["Przed kim chciałbyś być bardziej sobą?","Co Ci w sobie najtrudniej pokazać?","Gdzie możesz poczuć większą swobodę?"],"w":["nagosc","nagi","naga","rozebrany","bez ubrania"]},{"s":"ogniu","t":"Sen o ogniu","i":"Ogień to symbol energii, pasji i przemiany. Potrafi ogrzewać, oczyszczać i dawać światło.","k":[["Ciepły płomień","Zwykle oznacza pasję, motywację i ciepło."],["Duży pożar","Może pokazywać silne emocje lub koniec starego etapu, po którym przychodzi odnowa."],["Gaszenie ognia","Bywa związane z dbaniem o równowagę i odpoczynek."]],"q":["Co Cię w życiu rozpala?","Co chce się oczyścić?","Gdzie potrzebujesz więcej spokoju?"],"w":["ogien","pozar","plomien","plomienie","palenie","plonie"]},{"s":"pajaku","t":"Sen o pająku","i":"Pająk to symbol cierpliwości, kreatywności i tkania sieci. W wielu kulturach kojarzył się z losem i opowieściami.","k":[["Pająk tkający sieć","Często oznacza kreatywność i budowanie czegoś krok po kroku."],["Duży pająk","Może wzbudzać silne uczucia, a wtedy ważne jest, co przy nim czujesz."],["Pajęczyna","Bywa obrazem relacji i powiązań w Twoim życiu."]],"q":["Co tworzysz teraz w swoim życiu?","Jakie relacje są dla Ciebie najważniejsze?","Co przyciągnęło Twoją uwagę?"],"w":["pajak","pajaki","pajeczyna","owady","robak"]},{"s":"pieniadzach","t":"Sen o pieniądzach","i":"Pieniądze we śnie rzadko dotyczą samych pieniędzy. Zwykle symbolizują wartość, poczucie bezpieczeństwa i to, co cenimy w sobie.","k":[["Znalezione pieniądze","Często oznaczają odkrycie własnych talentów i zasobów."],["Zgubione pieniądze","Mogą mówić o trosce o to, co ważne, i o potrzebie uporządkowania."],["Dawanie pieniędzy","Bywa związane z hojnością i relacjami."]],"q":["Co jest dla Ciebie naprawdę wartościowe?","Czego potrzebujesz, żeby czuć się bezpiecznie?","Jakie masz zasoby, o których zapominasz?"],"w":["pieniadze","kasa","bogactwo","zloto","moneta","monety","banknoty","gotowka"]},{"s":"powodzi","t":"Sen o powodzi","i":"Powódź to obraz silnych emocji, które zalewają. Woda, która wychodzi z brzegów, bywa też zapowiedzią oczyszczenia.","k":[["Woda wchodzi do domu","Często mówi o uczuciach, które chcą być zauważone."],["Ucieczka na wzgórze","Pokazuje, że potrafisz znaleźć bezpieczne miejsce."],["Opadająca woda","Bywa symbolem uspokojenia i oczyszczenia."]],"q":["Jakie uczucia w Tobie narastają?","Gdzie czujesz się bezpiecznie?","Co możesz zrobić, żeby ulżyć emocjom?"],"w":["powodz","fala","zalanie","zalane","potop","tsunami"]},{"s":"psie","t":"Sen o psie","i":"Pies to symbol wierności, ochrony i przyjaźni. We śnie często odzwierciedla relacje oraz poczucie bezpieczeństwa.","k":[["Przyjazny pies","Zwykle oznacza lojalność, wsparcie i bliską osobę, na której możesz polegać."],["Szczekający lub warczący pies","Może wskazywać, że ktoś lub coś w Twoim otoczeniu domaga się większej uwagi."],["Twój własny pies","Często łączy się z tym, co w Tobie wierne i ciepłe."]],"q":["Jak ułożyła się Twoja relacja z psem?","Komu ufasz najbardziej?","Gdzie potrzebujesz poczucia bezpieczeństwa?"],"w":["pies","psy","piesek","szczeniak"]},{"s":"ptakach","t":"Sen o ptakach","i":"Ptaki symbolizują wolność, wiadomości i wzniesienie się ponad codzienność. W wielu tradycjach są łącznikiem między ziemią a niebem.","k":[["Ptak w locie","Często oznacza wolność i nowe spojrzenie."],["Ptak w klatce","Może pytać, gdzie czujesz się ograniczony."],["Ptaki śpiewające","Bywają znakiem radości i dobrych wiadomości."]],"q":["Gdzie potrzebujesz wolności?","Jakiej wiadomości dla siebie szukasz?","Co chciałbyś wypuścić na wolność?"],"w":["ptak","ptaki","orzel","golab","sowa","kruk"]},{"s":"rybach","t":"Sen o rybach","i":"Ryby to symbol głębi, emocji i obfitości. Wypływają z wody, a ta kojarzy się z nieświadomością.","k":[["Ryby w czystej wodzie","Często oznaczają obfitość i spokój."],["Złowienie ryby","Może mówić o odkryciu czegoś wartościowego z głębi siebie."],["Wiele ryb","Bywa obrazem pomysłów, które do Ciebie płyną."]],"q":["Co wypłynęło z głębi Twoich myśli?","Jaki pomysł warto wyłowić?","Gdzie czeka na Ciebie obfitość?"],"w":["ryba","ryby","rybka","akwarium"]},{"s":"samochodzie","t":"Sen o samochodzie","i":"Samochód to obraz tego, jak prowadzisz własne życie. Kto siedzi za kierownicą, jak jedzie auto i dokąd, wiele mówi o poczuciu sprawczości.","k":[["Prowadzisz sam","Często oznacza, że czujesz kontrolę nad własną drogą."],["Ktoś inny prowadzi","Może mówić, że oddajesz komuś ster, i pytać, czy to Twój wybór."],["Brak hamulców lub kierownicy","Bywa sygnałem, że potrzebujesz odzyskać wpływ na pewną sprawę."]],"q":["Kto prowadził auto?","Dokąd jechałeś?","Gdzie chciałbyś mieć więcej wpływu?"],"w":["samochod","auto","jazda","prowadzenie","kierownica","hamulce","wypadek"]},{"s":"schodach","t":"Sen o schodach","i":"Schody to symbol rozwoju i przechodzenia między poziomami. Wchodzenie w górę i schodzenie w dół mają inne znaczenia.","k":[["Wchodzenie w górę","Często oznacza rozwój, awans i dążenie do celu."],["Schodzenie w dół","Może zachęcać do zajrzenia w głąb siebie i w to, co ukryte."],["Schody bez końca","Bywają obrazem długiej drogi, na której warto się czasem zatrzymać."]],"q":["Dokąd prowadziły schody?","Na jakim etapie życia jesteś?","Jaki będzie kolejny stopień?"],"w":["schody","stopnie","winda","wchodzenie","schodzenie"]},{"s":"slubie","t":"Sen o ślubie","i":"Ślub we śnie to symbol połączenia i zobowiązania. Nie zawsze dotyczy związku, bywa też połączeniem dwóch części siebie.","k":[["Własny ślub","Często oznacza ważną decyzję i gotowość na nowy etap."],["Cudzy ślub","Może pokazywać związki innych i Twoje własne marzenia o bliskości."],["Spóźnienie na ślub","Bywa związane z lękiem przed zobowiązaniem, ale też z potrzebą czasu."]],"q":["Co chcesz w sobie połączyć?","Jaka decyzja jest przed Tobą?","Jakiej bliskości potrzebujesz?"],"w":["slub","wesele","panna mloda","pan mlody","oltarz","zaslubiny","suknia"]},{"s":"spadaniu","t":"Sen o spadaniu","i":"Spadanie to częsty sen, który zwykle kończy się obudzeniem. Psychologia łączy go z puszczaniem kontroli i z momentem, w którym pojawia się nowe.","k":[["Spadanie w przepaść","Może wskazywać na zmianę, w której czujesz, że grunt się przesuwa, i warto poszukać stabilnych punktów."],["Miękkie lądowanie","Często oznacza, że poradzisz sobie ze zmianą lepiej, niż myślisz."],["Nagłe drgnięcie przed obudzeniem","To zwykle naturalna reakcja organizmu przy zasypianiu, a nie wróżba."]],"q":["Czy teraz coś w Twoim życiu się zmienia?","W jakich sprawach trudno Ci puścić kontrolę?","Co dałoby Ci poczucie stabilności?"],"w":["spadanie","upadek","przepasc","lecenie w dol","spadam","spadl"]},{"s":"spoznieniu","t":"Sen o spóźnieniu","i":"Spóźnianie się we śnie to obraz presji czasu. Często pojawia się wtedy, gdy chcemy zdążyć ze wszystkim i brakuje nam chwili dla siebie.","k":[["Uciekający pociąg","Może oznaczać poczucie, że coś ważnego Ci umyka, i zachętę do ustalenia priorytetów."],["Zgubiony bilet lub rzeczy","Bywa związany z organizacją i potrzebą spokoju."],["Zdążenie w ostatniej chwili","Często mówi o tym, że radzisz sobie z wyzwaniami."]],"q":["Co w ostatnim czasie jest dla Ciebie najważniejsze?","Gdzie możesz zwolnić?","Co pomogłoby Ci poczuć spokój?"],"w":["spoznienie","spoznic","spozniony","autobus","pociag","uciekl"]},{"s":"ucieczce-i-poscigu","t":"Sen o ucieczce i pościgu","i":"Gonitwa we śnie to klasyka. Według psychologii często uciekamy przed czymś, na co w dzień nie mamy jeszcze odwagi spojrzeć: rozmową, decyzją albo własną emocją.","k":[["Ktoś Cię goni","Postać z pościgu bywa symbolem tej części Ciebie lub sytuacji, którą odkładasz na później."],["Uciekasz, ale nogi są ciężkie","Często mówi o poczuciu, że sprawa jest większa niż Twoje obecne siły, i o potrzebie odpoczynku."],["Zatrzymanie się i odwrócenie","Jung zachęcał, aby we śnie stanąć twarzą do goniącego i zapytać, czego chce. Odpowiedź bywa zaskakująca."]],"q":["Kto albo co Cię gonił?","Przed czym w ostatnim czasie unikasz spojrzenia?","Co by się zmieniło, gdybyś się zatrzymał?"],"w":["ucieczka","poscig","uciekanie","gonitwa","scigany","goni mnie","przesladowca"]},{"s":"wezu","t":"Sen o wężu","i":"Wąż to jeden z najstarszych symboli ludzkości. Oznacza zarówno mądrość i uzdrowienie, jak i przemianę, bo zrzuca skórę i zaczyna od nowa.","k":[["Wąż spokojnie leżący","Często symbolizuje ukrytą mądrość i energię, które czekają na uwagę."],["Wąż atakujący","Może wskazywać na sprawę, która domaga się Twojej uwagi i jasnej granicy."],["Zrzucanie skóry","Łączy się z odnową i pożegnaniem starego etapu."]],"q":["Jakie uczucia wzbudził wąż?","Co w Twoim życiu chce się zmienić?","Czego warto się pozbyć, żeby zrobić miejsce na nowe?"],"w":["waz","weze","weza","wezu","gad","jaszczurka"]},{"s":"wodzie","t":"Sen o wodzie","i":"Woda w snach najczęściej odzwierciedla emocje i to, co dzieje się w Twoim wnętrzu. Jung widział w niej symbol nieświadomości, czyli miejsca, z którego wypływają nasze uczucia.","k":[["Spokojna, czysta woda","Często oznacza wewnętrzną równowagę, jasność myśli i dobry kontakt z własnymi emocjami."],["Wzburzona fala lub rwąca rzeka","Może pokazywać silne uczucia, które szukają ujścia, albo dużą zmianę, w którą wchodzisz."],["Zanurzanie się i pływanie","Bywa zaproszeniem do głębszego poznania siebie i odważnego spojrzenia w to, co czujesz."]],"q":["Jakie emocje towarzyszyły Ci we śnie?","Czy woda była przejrzysta, czy mętna?","Co w ostatnich dniach poruszyło Twoje uczucia?"],"w":["woda","morze","ocean","jezioro","rzeka","plywanie","tonienie","topielec","basen","fala"]},{"s":"zebach","t":"Sen o zębach","i":"Sny o zębach są bardzo częste i mają wiele interpretacji. Zęby kojarzą się z pewnością siebie, wyglądem i tym, jak się prezentujemy.","k":[["Wypadające zęby","Często wiążą się z poczuciem zmiany, z tym, jak wypadamy w oczach innych, albo z ważną decyzją."],["Zęby kruszące się","Mogą pokazywać zmęczenie lub potrzebę zadbania o siebie."],["Nowe zęby","Zwykle symbolizują odnowę i nowy etap."]],"q":["Czy ostatnio zależało Ci na czyjejś opinii?","Co w Tobie prosi o zadbanie?","Jaka zmiana jest przed Tobą?"],"w":["zeby","zab","wypadajace","dentysta","szczeka"]},{"s":"zmarlej-bliskiej-osobie","t":"Sen o zmarłej bliskiej osobie","i":"Sny o osobach, które odeszły, są bardzo osobiste i często dają ukojenie. Wiele osób opisuje je jako spotkanie, rozmowę lub poczucie obecności.","k":[["Ciepłe spotkanie","Często pomaga w żałobie, pozwala się pożegnać i poczuć bliskość."],["Rozmowa lub przesłanie","Wiele osób odbiera ją jako ważną wiadomość, a psychologia widzi w niej echo własnych potrzeb i wspomnień."],["Sen, który niepokoi","Może wynikać z tęsknoty i niedokończonych spraw. Warto o nim porozmawiać z kimś bliskim."]],"q":["Co chciałbyś jej powiedzieć?","Jakie uczucie zostało po przebudzeniu?","Co dałoby Ci dziś ukojenie?"],"w":["zmarly","zmarla","zmarli","smierc","babcia","dziadek","mama","tata","rodzic","pogrzeb","odeszla","odszedl","duch"]}];
+  const LEKCJE = [{"id":"l1","ic":"📝","t":"Zapamiętaj więcej snów","min":3,"body":"<p>Śnimy co noc, i to kilka razy. To, że rano nic nie pamiętasz, jest zupełnie naturalne: sen jest delikatny i szybko ulatuje, gdy umysł przełącza się na sprawy dnia.</p><p><b>Pierwsze minuty decydują.</b> Po przebudzeniu nie ruszaj się i nie sięgaj po wiadomości. Zostań chwilę z zamkniętymi oczami i poszukaj w myślach jakiegokolwiek obrazu, uczucia albo słowa. Często jedna scena pociąga za sobą resztę.</p><p>Potem od razu opowiedz sen w Dzienniku Snów. Wystarczy kilka słów. Zapisane okruchy z czasem układają się w całe historie.</p>","task":"Dziś wieczorem połóż telefon przy łóżku. Rano nagraj choćby jedno zdanie o śnie albo o uczuciu, z jakim się obudziłeś."},{"id":"l2","ic":"👁️","t":"Sprawdzanie rzeczywistości","min":3,"body":"<p>To najpopularniejszy sposób na pierwszy świadomy sen. Pomysł jest prosty: jeśli w ciągu dnia wiele razy zapytasz siebie „czy ja teraz śnię?”, to samo pytanie może pojawić się w nocy, we śnie.</p><p><b>Kilka prostych testów:</b></p><ul><li>Spójrz na tekst albo zegarek, odwróć wzrok i spójrz jeszcze raz. We śnie napisy i cyfry często się zmieniają.</li><li>Policz palce u dłoni.</li><li>Zatkaj delikatnie nos i spróbuj oddychać. We śnie to zwykle jest możliwe.</li></ul><p>Najważniejsze jest, żeby robić to naprawdę, z ciekawością, a nie na pamięć.</p>","task":"Dziś zrób test rzeczywistości 5 razy, np. przy każdym piciu wody albo wejściu do nowego pomieszczenia."},{"id":"l3","ic":"🌙","t":"Intencja przed snem (MILD)","min":4,"body":"<p>MILD to technika opisana przez badacza snów Stephena LaBerge’a. Polega na tym, by tuż przed zaśnięciem świadomie ustawić intencję.</p><p><b>Jak to zrobić:</b></p><ol><li>Połóż się i spokojnie oddychaj.</li><li>Przypomnij sobie swój ostatni sen i wyobraź go sobie jeszcze raz.</li><li>Powtarzaj w myślach: „Następnym razem, gdy będę śnić, zauważę, że śnię”.</li><li>Wyobraź sobie, że we śnie robisz test rzeczywistości i odkrywasz, że to sen.</li><li>Zasypiaj z tą myślą.</li></ol><p>Efekty bywają różne u różnych osób. Daj sobie kilka tygodni i podchodź do tego z lekkością.</p>","task":"Dziś przed snem poświęć 5 minut na powtarzanie intencji. Rano zapisz w apce, co pamiętasz."},{"id":"l4","ic":"⏰","t":"Krótkie wybudzenie (WBTB)","min":4,"body":"<p>WBTB to skrót od angielskiego „obudź się i wróć do łóżka”. Nad ranem sny są dłuższe i wyraźniejsze, więc to dobry moment na naukę świadomego śnienia.</p><p><b>Jak to wygląda:</b> po około 5–6 godzinach snu wstań na 15–30 minut. Przeczytaj notatki ze snów albo ten kurs, powtórz intencję z lekcji 3 i wróć do łóżka.</p><p>Nie rób tego zbyt często. Odpoczynek jest ważniejszy niż technika, więc wystarczy raz lub dwa razy w tygodniu. Jeśli po takim wybudzeniu czujesz się gorzej, odpuść.</p>","task":"W weekend spróbuj jednego krótkiego wybudzenia. Jeśli się nie uda, nic się nie stało, spróbuj za tydzień."},{"id":"l5","ic":"🌿","t":"Paraliż senny: spokojnie","min":3,"body":"<p>Czasem przy zasypianiu albo budzeniu się umysł jest już przytomny, a ciało jeszcze odpoczywa. To paraliż senny. Zwykle trwa krótko i mija sam.</p><p><b>Co pomaga:</b></p><ul><li>Przypomnij sobie, że to naturalne zjawisko, które mija.</li><li>Oddychaj powoli i spokojnie.</li><li>Spróbuj poruszyć małym palcem albo mrugnąć.</li><li>Skup się na ciekawości zamiast na obawie.</li></ul><p>Regularny sen i spokojny wieczór zmniejszają szansę, że to się powtórzy. Jeśli zdarza się często albo bardzo Cię to męczy, warto porozmawiać z lekarzem. Więcej znajdziesz w artykule na blogu.</p>","task":"Wieczorem zadbaj o spokój: odłóż telefon na 30 minut przed snem i połóż się o stałej porze.","link":"/blog/paraliz-senny-co-to-jest.html"},{"id":"l6","ic":"✨","t":"Gdy zauważysz, że śnisz","min":3,"body":"<p>Najtrudniejszy i najpiękniejszy moment. Gdy uświadomisz sobie, że to sen, łatwo się ucieszyć tak bardzo, że sen się rozmyje. Dlatego najpierw się uspokój.</p><p><b>Jak wydłużyć taki sen:</b></p><ul><li>Pocieraj dłonie, to zakotwicza w śnie.</li><li>Patrz uważnie na jeden szczegół: ścianę, kwiat, własne ręce.</li><li>Oddychaj spokojnie i powiedz w myślach: „Jestem świadomy”.</li><li>Zacznij od prostych rzeczy: rozejrzyj się, podejdź do drzwi, poproś o wskazówkę.</li></ul><p>Jeśli sen się skończy za szybko, nic się nie stało. Zapisz go i potraktuj jako treningowy.</p>","task":"Przeczytaj tę lekcję jeszcze raz przed snem i zapamiętaj jedno zdanie, które przypomnisz sobie we śnie."},{"id":"l7","ic":"📖","t":"Dziennik świadomych snów","min":3,"body":"<p>Świadome śnienie rozwija się jak każda umiejętność: małymi krokami. Najlepszym narzędziem jest dziennik.</p><p><b>Co zapisywać:</b></p><ul><li>Czy sen był świadomy, a jeśli nie, co mogło Ci o nim przypomnieć.</li><li>Jakie techniki stosowałeś poprzedniego dnia.</li><li>Jak długo trwał i co Cię w nim poruszyło.</li></ul><p>Po kilku tygodniach zobaczysz, co u Ciebie działa najlepiej. To Twoja własna, prywatna mapa. Pamiętaj, że u wielu osób pierwsze efekty pojawiają się po tygodniach, więc cierpliwość i ciekawość są Twoimi sprzymierzeńcami.</p>","task":"Zrób podsumowanie tygodnia: przejrzyj swoje sny w Historii i zaznacz, które techniki wydały Ci się najprzyjemniejsze."}];
+  function plain(t) { return String(t).toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[̀-ͯ]/g,""); }
+  function faza(ts) {
+    const syn = 29.530588853, ref = Date.UTC(2000,0,6,18,14);
+    const f = (((ts - ref) / 86400000) % syn + syn) % syn / syn;
+    const i = Math.round(f * 8) % 8;
+    return { ic: ["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][i], nazwa: ["Nów","Rosnący sierp","Pierwsza kwadra","Rosnący księżyc","Pełnia","Malejący księżyc","Ostatnia kwadra","Malejący sierp"][i] };
+  }
+  function odkPane(n) {
+    document.querySelectorAll("#v-odk .opane").forEach(p => p.classList.toggle("on", p.id === "op-" + n));
+    window.scrollTo(0, 0);
+    if (n === "akad") renderAkad();
+    if (n === "snd") renderSnd();
+  }
+  function renderOdk() { odkPane("main"); }
+  document.querySelectorAll("#v-odk [data-op]").forEach(b => b.onclick = () => odkPane(b.dataset.op));
+
+  /* --- sennik --- */
+  const STOP = new Set(["sie","nad","pod","jak","bez","dla","mnie","mial","mialem","mialam","snilo","snil","snila","sen","sny","sni","byl","byla","bylo","bylem","bylam","bardzo","taki","takie","jakis","jakies","przez","przy","oraz"]);
+  function trafia(w, kw) { kw = plain(kw); if (kw.length < 3) return false; return w.startsWith(kw.slice(0, Math.min(kw.length, 4))) && (kw.length <= 4 ? w.length <= kw.length + 4 : true); }
+  function szukajSen(q) {
+    const words = plain(q).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w));
+    if (!words.length) return [];
+    const wyn = [];
+    for (const it of SENNIK) {
+      let sc = 0;
+      for (const w of words) {
+        if (it.w.some(k => trafia(w, k))) sc += 2;
+        else if (plain(it.t).split(" ").some(t => t.length > 3 && trafia(w, t))) sc += 1;
+      }
+      if (sc) wyn.push({ it, sc });
+    }
+    return wyn.sort((a, b) => b.sc - a.sc).slice(0, 3).map(x => x.it);
+  }
+  $("senQ").oninput = () => {
+    const q = $("senQ").value.trim(), out = $("senOut");
+    if (q.length < 3) { out.innerHTML = ""; return; }
+    const w = szukajSen(q);
+    out.innerHTML = w.length ? w.map(it => `<div class="sres"><h3>${esc(it.t)}</h3><p class="small" style="color:#e5e7eb">${it.i}</p>${it.k.map(k => `<div class="k"><b>${k[0]}</b><br>${k[1]}</div>`).join("")}<p class="muted small" style="margin-top:10px"><b>Zadaj sobie pytania:</b> ${it.q.map(esc).join(" · ")}</p><p class="small" style="margin-top:8px"><a href="/sennik/sen-o-${it.s}.html" target="_blank" rel="noopener">Czytaj więcej →</a></p></div>`).join("") + `<p class="muted small" style="margin-top:10px">To inspiracja do refleksji, nie wyrocznia. Najlepszym tłumaczem Twojego snu jesteś Ty.</p>`
+      : `<div class="sres"><p>Tego symbolu jeszcze nie mam w senniku. Spróbuj innego słowa, np. „woda”, „dom”, „pies”, „spadanie”. Pełną listę znajdziesz <a href="/sennik/" target="_blank" rel="noopener">tutaj</a>.</p></div>`;
+  };
+
+  /* --- akademia --- */
+  const BADGE = [[1,"🌱 Pierwszy krok"],[3,"🌙 Trzy lekcje"],[5,"✨ Pięć lekcji"],[7,"🏆 Absolwent"]];
+  function renderAkad() {
+    const st = LS.get("akademia", {}), n = LEKCJE.filter(l => st[l.id]).length;
+    $("akProg").textContent = `Ukończono ${n} z ${LEKCJE.length}`;
+    $("akBar").style.width = Math.round(n / LEKCJE.length * 100) + "%";
+    $("akBadges").innerHTML = BADGE.map(b => `<span class="badge ${n >= b[0] ? "on" : ""}">${b[1]}</span>`).join("");
+    $("akList").innerHTML = LEKCJE.map((l, i) => `<button class="les ${st[l.id] ? "done" : ""}" data-l="${l.id}"><span style="font-size:1.5rem">${st[l.id] ? "✅" : l.ic}</span><span><b>${i + 1}. ${esc(l.t)}</b><small>${l.min} min czytania</small></span></button>`).join("");
+    document.querySelectorAll("#akList .les").forEach(b => b.onclick = () => otworzLekcje(b.dataset.l));
+  }
+  let curL = null;
+  function otworzLekcje(id) {
+    curL = LEKCJE.find(l => l.id === id);
+    $("lesT").textContent = curL.ic + " " + curL.t;
+    $("lesB").innerHTML = curL.body + (curL.link ? `<p><a href="${curL.link}" target="_blank" rel="noopener" style="color:#fcd34d">Czytaj więcej na blogu →</a></p>` : "");
+    $("lesTask").textContent = curL.task;
+    const done = !!LS.get("akademia", {})[id];
+    $("lesDone").textContent = done ? "✅ Ukończona (dotknij, by cofnąć)" : "✅ Zrobione";
+    odkPane("les");
+  }
+  $("lesDone").onclick = () => { const st = LS.get("akademia", {}); if (st[curL.id]) delete st[curL.id]; else st[curL.id] = Date.now(); LS.set("akademia", st); odkPane("akad"); };
+
+  /* --- dźwięki (Web Audio) --- */
+  const DZW = [
+    ["Natura i szum", [["🌧️","Deszcz","rain"],["🌊","Fale","waves"],["🌫️","Szum biały","white"],["🟤","Szum brązowy (głęboki)","brown"]]],
+    ["Tony relaksacyjne", [["🎵","174 Hz","t174"],["🎵","285 Hz","t285"],["🎵","396 Hz","t396"],["🎵","432 Hz","t432"],["🎵","528 Hz","t528"],["🎵","639 Hz","t639"],["🎵","741 Hz","t741"],["🎵","852 Hz","t852"]]],
+    ["Rytmy dudnieniowe (tylko na słuchawkach)", [["🎧","Delta ~2 Hz (głęboki sen)","b2"],["🎧","Theta ~5 Hz (senność)","b5"],["🎧","Alfa ~10 Hz (spokój)","b10"]]]
+  ];
+  let AC = null, gain = null, nodes = [], sndId = null, sndTimeout = null, sndEnd = 0, sndTick = null;
+  function noiseBuf(kind) {
+    const len = AC.sampleRate * 4, b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w * 0.6;
+    }
+    return b;
+  }
+  function src(kind) { const s = AC.createBufferSource(); s.buffer = noiseBuf(kind); s.loop = true; s.start(); nodes.push(s); return s; }
+  function osc(freq, dest, pan) {
+    const o = AC.createOscillator(); o.type = "sine"; o.frequency.value = freq;
+    let out = o;
+    if (pan !== undefined && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; o.connect(p); out = p; }
+    out.connect(dest); o.start(); nodes.push(o); return o;
+  }
+  function stopSnd(fade) {
+    clearTimeout(sndTimeout); clearInterval(sndTick); sndTimeout = null; sndId = null;
+    const old = nodes, g = gain; nodes = [];
+    if (g && fade) { try { g.gain.setTargetAtTime(0, AC.currentTime, 0.6); } catch (e) {} }
+    setTimeout(() => { old.forEach(n => { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }); if (g) { try { g.disconnect(); } catch (e) {} } }, fade ? 2500 : 0);
+    if (g === gain) gain = null;
+    if ($("sndNow")) { $("sndNow").textContent = "Nic nie gra"; renderSndMarks(); }
+  }
+  function startSnd(id) {
+    if (sndId === id) { stopSnd(true); return; }
+    stopSnd(false);
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { $("sndNow").textContent = "Ten telefon nie obsługuje dźwięku w apce"; return; }
+    if (AC.state === "suspended") AC.resume();
+    gain = AC.createGain(); gain.gain.value = 0; gain.connect(AC.destination);
+    const vol = $("sndVol").value / 100;
+    if (id === "white" || id === "brown") src(id).connect(gain);
+    else if (id === "rain") { const s = src("white"); const hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900; const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7000; s.connect(hp); hp.connect(lp); lp.connect(gain); }
+    else if (id === "waves") { const s = src("brown"); const g2 = AC.createGain(); g2.gain.value = 0.6; const lfo = AC.createOscillator(); lfo.frequency.value = 0.11; const lg = AC.createGain(); lg.gain.value = 0.4; lfo.connect(lg); lg.connect(g2.gain); lfo.start(); nodes.push(lfo); s.connect(g2); g2.connect(gain); }
+    else if (id[0] === "t") { const g2 = AC.createGain(); g2.gain.value = 0.45; g2.connect(gain); osc(+id.slice(1), g2); }
+    else if (id[0] === "b") { const bt = +id.slice(1), g2 = AC.createGain(); g2.gain.value = 0.4; g2.connect(gain); osc(200, g2, -1); osc(200 + bt, g2, 1); }
+    gain.gain.setTargetAtTime(vol, AC.currentTime, 0.8);
+    sndId = id;
+    const nm = DZW.flatMap(g => g[1]).find(x => x[2] === id);
+    $("sndNow").textContent = "Gra: " + nm[1];
+    const min = +$("sndTimer").value;
+    if (min) { sndTimeout = setTimeout(() => stopSnd(true), min * 60000); }
+    renderSndMarks();
+  }
+  function renderSndMarks() { document.querySelectorAll("#sndList .snd").forEach(b => b.classList.toggle("on", b.dataset.id === sndId)); }
+  function renderSnd() {
+    $("sndList").innerHTML = DZW.map(g => `<div class="sndgrp">${g[0]}</div>` + g[1].map(x => `<button class="snd" data-id="${x[2]}"><span style="font-size:1.4rem">${x[0]}</span><b>${x[1]}</b></button>`).join("")).join("");
+    document.querySelectorAll("#sndList .snd").forEach(b => b.onclick = () => startSnd(b.dataset.id));
+    renderSndMarks();
+  }
+  $("sndStop").onclick = () => stopSnd(true);
+  $("sndVol").oninput = () => { if (gain) gain.gain.setTargetAtTime($("sndVol").value / 100, AC.currentTime, 0.1); };
+  $("sndTimer").onchange = () => { if (sndId) { clearTimeout(sndTimeout); const m = +$("sndTimer").value; if (m) sndTimeout = setTimeout(() => stopSnd(true), m * 60000); } };
 
   /* =====================================================
      START
