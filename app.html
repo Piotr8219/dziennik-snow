@@ -219,7 +219,7 @@
         <span class="chip" id="homeYear"></span>
       </div>
 
-      <div style="text-align:right;margin:-4px 0 8px"><button class="chip" id="updHome" style="cursor:pointer;font-family:inherit;background:rgba(255,255,255,.07);color:#e5e7eb;border-color:rgba(255,255,255,.18)">🔄 Uaktualnij</button></div>
+      <div id="updHomeWrap" hidden style="text-align:right;margin:-4px 0 8px"><button class="chip" id="updHome" style="cursor:pointer;font-family:inherit;background:rgba(255,255,255,.07);color:#e5e7eb;border-color:rgba(255,255,255,.18)">✨ Nowa wersja · Uaktualnij</button></div>
 
       <div id="backupBanner"></div>
 
@@ -1561,7 +1561,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-16-7";
+  const APP_V = "2026-12-16-8";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
@@ -1570,6 +1570,7 @@
     try {
       const t = await (await fetch("app.html?v=" + Date.now(), { cache: "no-store" })).text();
       const m = t.match(/const APP_V = "([^"]+)"/);
+      if (m && m[1] !== APP_V) $("updHomeWrap").hidden = false;
       if (m && m[1] !== APP_V && !$("updBar")) {
         const d = document.createElement("div"); d.id = "updBar";
         d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;padding:12px 16px;border-radius:14px;text-align:center;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4)";
