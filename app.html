@@ -131,6 +131,13 @@
     .ni-ul { margin: 8px 0 0 18px; padding: 0; line-height: 1.6; }
     #v-numinfo p { line-height: 1.6; }
     .master { font-size: .7rem; color: #fcd34d; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .zg-row { display: flex; align-items: flex-start; justify-content: center; gap: 2px; margin: 6px 0 14px; }
+    .zg-p { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 86px; text-align: center; font-size: .78rem; }
+    .zg-p .num-circle { flex: 0 0 64px; width: 64px; height: 64px; font-size: 1.6rem; }
+    .zg-op { margin-top: 16px; width: 22px; text-align: center; font-size: 1.4rem; color: #c4b5fd; }
+    .zg-chip { cursor: pointer; margin: 8px 6px 0 0; }
+    .zg-chip b { margin-left: 6px; opacity: .8; }
+    details.card summary { cursor: pointer; }
 
     /* USTAWIENIA */
     .switch { position: relative; width: 50px; height: 28px; flex: 0 0 50px; }
@@ -381,6 +388,17 @@
       <div class="card num-click" id="nyCard"><div class="num-big"><div class="num-circle" id="nyNum" style="opacity:.75"></div><div><div class="master" id="nyMaster"></div><b id="nyTitle">Następny Rok Osobisty</b><p class="muted small" id="nyText"></p><span class="ni-more">Dotknij, aby przeczytać więcej ›</span></div></div></div>
       <p class="muted small" style="text-align:center">Wyliczone z daty urodzenia: <span id="numBirth"></span></p>
 
+      <div class="card" id="zgCard" style="border-color:rgba(236,72,153,.45)">
+        <b>💞 Zgodność dwóch osób</b>
+        <p class="muted small" style="margin:6px 0 8px">Wpisz datę urodzenia partnera, przyjaciela albo kogoś z rodziny. Policzymy z cyfr Waszą Liczbę Związku. Dane zostają tylko na tym telefonie.</p>
+        <label for="zgName">Imię (nieobowiązkowo)</label>
+        <input id="zgName" maxlength="30" placeholder="np. Anna" autocomplete="off" />
+        <label for="zgDate">Data urodzenia tej osoby</label>
+        <input id="zgDate" type="date" min="1900-01-01" />
+        <button class="btn full" id="zgGo" style="margin-top:12px">💞 Sprawdź zgodność</button>
+        <div id="zgPary"></div>
+      </div>
+
       <div class="card" id="akaszaCard" hidden style="border-color:rgba(168,85,247,.5)">
         <div class="row between"><b>🔮 Kroniki Akaszy</b><span class="chip purple">Premium · teraz za darmo</span></div>
         <p class="muted small" style="margin:6px 0 8px">Twój własny kontekst: odczyty, przesłania, intencje. Możesz go uwzględniać przy każdym śnie.</p>
@@ -396,6 +414,13 @@
       <button class="back" id="niBack">← Wróć do numerologii</button>
       <div class="num-big" style="margin:6px 0 16px"><div class="num-circle" id="niNum"></div><div><div class="master" id="niMaster"></div><h1 id="niTitle" style="font-size:1.4rem"></h1></div></div>
       <div id="niBody"></div>
+    </section>
+
+    <!-- ============ ZGODNOŚĆ DWÓCH OSÓB ============ -->
+    <section class="view" id="v-zgod">
+      <button class="back" id="zgBack">← Wróć do numerologii</button>
+      <h1 style="font-size:1.4rem;margin:6px 0 12px">💞 Zgodność numerologiczna</h1>
+      <div id="zgBody"></div>
     </section>
 
     <section class="view" id="v-set">
@@ -663,6 +688,156 @@
   }
 
   /* =====================================================
+     ZGODNOŚĆ DWÓCH OSÓB (numerologia)
+     Wszystko wynika z cyfr: Droga Życia każdej osoby, a z ich sumy Liczba Związku.
+     Opisy to tradycyjne znaczenia liczb. Bez procentów i bez wymyślonych „ocen”,
+     bo różne szkoły numerologii podają różne tabele zgodności.
+     ===================================================== */
+  const MASTERS3 = [11, 22, 33];
+  const REL_INFO = {
+    1: { h: "Para pionierów", o: "Jedynka w związku to energia nowego początku. Razem potraficie zaczynać od zera i iść własną drogą, bez oglądania się na schematy. Ta relacja najlepiej rośnie, gdy każde z Was ma przestrzeń na własne decyzje.", m: ["odwaga we wspólnych pierwszych krokach", "wzajemne inspirowanie się do działania", "niezależność, która nie przeszkadza bliskości"], w: ["rywalizacja o to, kto prowadzi", "zbyt rzadkie pytanie „a co Ty o tym myślisz?”"], r: "Ustalcie, w czym prowadzi jedno z Was, a w czym drugie. Wtedy energia jedynki pracuje dla Was obojga." },
+    2: { h: "Para harmonii i współpracy", o: "Dwójka to liczba partnerstwa. W numerologii nazywa się ją wręcz liczbą relacji. Wasza więź opiera się na słuchaniu, delikatności i wspólnym rytmie.", m: ["wzajemne wyczucie nastrojów", "cierpliwość wobec siebie", "umiejętność dochodzenia do kompromisu"], w: ["omijanie ważnych rozmów dla świętego spokoju", "zbytnie dopasowywanie się jedno do drugiego"], r: "Mówcie wprost, czego potrzebujecie. Spokój buduje się szczerością, a nie milczeniem." },
+    3: { h: "Para radości i słowa", o: "Trójka niesie lekkość, śmiech i twórczość. Razem łatwo Wam rozmawiać, wymyślać i cieszyć się drobiazgami. Relacja rozkwita, gdy jest w niej zabawa i wspólne tworzenie.", m: ["dużo rozmowy i humoru", "wspólne pomysły i projekty", "umiejętność rozświetlania nastroju"], w: ["odkładanie poważnych tematów na później", "rozproszenie, gdy robicie zbyt wiele naraz"], r: "Znajdźcie jedno wspólne hobby i wracajcie do niego regularnie." },
+    4: { h: "Para budowniczych", o: "Czwórka to fundamenty, wierność i wytrwałość. Razem budujecie coś, co ma przetrwać: dom, plany, zaufanie. Numerolodzy kojarzą tę liczbę ze stabilnością i poczuciem bezpieczeństwa.", m: ["lojalność i niezawodność", "konsekwencja w realizowaniu planów", "poczucie bezpieczeństwa dla obojga"], w: ["sztywne schematy i rutyna", "za mało miejsca na spontaniczność"], r: "Wpiszcie do kalendarza coś nieplanowanego, np. wieczór „bez planu”." },
+    5: { h: "Para wolnych duchów", o: "Piątka to zmiana, ruch i ciekawość. Razem odkrywacie nowe miejsca, pomysły i doświadczenia. Wasza relacja żyje, gdy się rozwija i potrafi zaskakiwać.", m: ["wspólne podróże i przygody", "elastyczność wobec zmian", "świeżość i brak nudy"], w: ["trudność z długoterminowymi zobowiązaniami", "wrażenie, że wolność i bliskość się ścierają"], r: "Wspólne rytuały, np. cotygodniowa wycieczka, dają wolność i stałość jednocześnie." },
+    6: { h: "Para serca i domu", o: "Szóstka to miłość, troska i odpowiedzialność. Wasza relacja skupia się na domu, bliskich i wzajemnym wsparciu. Numerologia kojarzy tę liczbę z rodzinną harmonią.", m: ["czułość i opiekuńczość", "wspólny dom jako centrum życia", "gotowość do pomocy sobie nawzajem"], w: ["branie na siebie zbyt wielu obowiązków", "oczekiwanie, że druga osoba odgadnie potrzeby"], r: "Opiekujcie się też sobą osobno. Z pełnego kubka łatwiej się dzieli." },
+    7: { h: "Para poszukiwaczy sensu", o: "Siódemka to głębia, intuicja i duchowość. Razem lubicie rozmowy o życiu, ciszę i naukę. Ta relacja potrzebuje czasu dla Was i czasu dla każdego z Was osobno.", m: ["głębokie rozmowy", "wspólne zainteresowanie duchowością i wiedzą", "szacunek dla potrzeby ciszy"], w: ["zamykanie się we własnych myślach", "za mało słów o uczuciach"], r: "Ustalcie, że ciszę wolno przerwać jednym zdaniem: „jestem, myślę o Tobie”." },
+    8: { h: "Para siły i celów", o: "Ósemka to sprawczość, ambicja i dobra organizacja. Razem potraficie zdziałać wiele: zbudować dobrobyt, firmę, plan na życie. Numerologia wiąże tę liczbę z równowagą dawania i brania.", m: ["wspólne cele i konsekwencja", "zmysł do finansów i organizacji", "wzajemne motywowanie"], w: ["praca kosztem czasu dla siebie", "przenoszenie rywalizacji do domu"], r: "Zaplanujcie czas tylko dla Was, tak poważnie jak spotkania w pracy." },
+    9: { h: "Para wielkiego serca", o: "Dziewiątka to współczucie, mądrość i zamykanie cykli. Razem chętnie pomagacie innym i patrzycie szeroko. Ta relacja uczy odpuszczania tego, co już nie służy.", m: ["empatia i hojność", "wspólne wartości i misja", "umiejętność wybaczania"], w: ["kurczowe trzymanie się przeszłości", "poświęcanie się dla innych ponad miarę"], r: "Co jakiś czas podsumujcie razem, co chcecie zostawić, a co zabrać ze sobą dalej." },
+    11: { h: "Para intuicji i natchnienia", o: "Jedenastka to liczba mistrzowska: duchowe połączenie, silna intuicja i wzajemne inspirowanie się. Taka relacja bywa odczuwana jako wyjątkowo głęboka.", m: ["wyczucie siebie bez słów", "wspólne wizje i inspiracje", "duchowe zrozumienie"], w: ["duża wrażliwość na nastroje drugiej osoby", "wysokie oczekiwania wobec relacji"], r: "Uziemiajcie się razem: spacery, dobry sen, zwykłe rozmowy. Zapisujcie sny i porównujcie je rano." },
+    22: { h: "Para budowniczych wizji", o: "Dwadzieścia dwa to liczba mistrzowska wielkich planów. Razem łączycie marzenia z praktycznym działaniem i możecie tworzyć coś, co służy wielu osobom.", m: ["wspólny, duży cel", "praktyczność połączona z wizją", "umiejętność organizowania innych"], w: ["poczucie dużej odpowiedzialności", "zapominanie o odpoczynku"], r: "Dzielcie duże cele na małe kroki i świętujcie każdy z nich." },
+    33: { h: "Para bezwarunkowej miłości", o: "Trzydzieści trzy to najrzadsza liczba mistrzowska: miłość, troska i dzielenie się nią ze światem. Taka relacja często skupia się na wspieraniu innych.", m: ["wielka czułość", "wzajemne wspieranie się", "wspólna pomoc innym"], w: ["branie na siebie cudzych ciężarów", "odkładanie własnych potrzeb na później"], r: "Najpierw napełnijcie własny kubek. Wtedy macie czym dzielić się z innymi." }
+  };
+
+  // Rozpisanie sumowania cyfr krok po kroku, np. 1982 → „1+9+8+2 = 20 → 2+0 = 2”
+  function rozpisz(n, mast) {
+    const w = [];
+    while (n > 9 && !mast.includes(n)) { const s = sumDigits(n); w.push(String(n).split("").join("+") + " = " + s); n = s; }
+    return w.length ? w.join(" → ") : String(n);
+  }
+  function krokiLP(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const dd = reduce(d, [11, 22]), mm = reduce(m, [11]), yy = reduce(y, [11, 22]);
+    const suma = dd + mm + yy;
+    const koniec = suma > 9 && !MASTERS3.includes(suma) ? " → " + rozpisz(suma, MASTERS3) : "";
+    const linia = (nazwa, n, mast) => { const r = rozpisz(n, mast); return r === String(n) ? `${nazwa} ${n}` : `${nazwa} ${n}: ${r}`; };
+    return [linia("dzień", d, [11, 22]), linia("miesiąc", m, [11]), linia("rok", y, [11, 22]), `razem: ${dd} + ${mm} + ${yy} = ${suma}${koniec}`];
+  }
+  const dataDlugo = iso => new Date(iso + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+  const dataKrotko = iso => new Date(iso + "T12:00").toLocaleDateString("pl-PL");
+
+  let zgOstatni = null;
+  function pokazZgodnosc(imieB, dataB) {
+    const p = LS.get("profil", {}); if (!p.data) return;
+    const y = new Date().getFullYear();
+    const lpA = lifePath(p.data), lpB = lifePath(dataB);
+    const suma = lpA + lpB, rel = reduce(suma, MASTERS3), R = REL_INFO[rel];
+    const nA = "Ty", nB = (imieB || "").trim() || "Druga osoba";
+    const pyA = personalYear(p.data, y), pyB = personalYear(dataB, y);
+    zgOstatni = { nA, nB, lpA, lpB, rel, R };
+    const li = a => a.map(x => `<li>${esc(x)}</li>`).join("");
+    const osoba = (n, lp) => `<div style="margin-top:10px"><b>${esc(n)} · Droga Życia ${lp}</b><p class="muted small" style="margin:4px 0 0">${esc(LP_TXT[lp])}</p><ul class="ni-ul">${li((LP_INFO[lp] || {}).m ? LP_INFO[lp].m.slice(0, 3) : [])}</ul></div>`;
+    const sumaTxt = `${lpA} + ${lpB} = ${suma}` + (suma > 9 && !MASTERS3.includes(suma) ? " → " + rozpisz(suma, MASTERS3) : "");
+    $("zgBody").innerHTML = `
+      <div class="zg-row">
+        <div class="zg-p"><div class="num-circle">${lpA}</div><span class="muted">${esc(nA)}</span></div>
+        <div class="zg-op">+</div>
+        <div class="zg-p"><div class="num-circle">${lpB}</div><span class="muted">${esc(nB)}</span></div>
+        <div class="zg-op">=</div>
+        <div class="zg-p"><div class="num-circle gold">${rel}</div><span class="muted">Liczba Związku</span></div>
+      </div>
+      ${MASTERS3.includes(rel) ? '<div class="master" style="text-align:center;margin-bottom:6px">✦ Liczba mistrzowska</div>' : ""}
+      <h2 class="ni-h" style="text-align:center">${esc(R.h)}</h2>
+      <p>${esc(R.o)}</p>
+      <p class="muted small" style="margin-top:8px">Liczba Związku to suma Dróg Życia obu osób sprowadzona do jednej cyfry (liczby mistrzowskie 11, 22 i 33 zostają). Opisuje wspólną energię relacji.</p>
+      ${lpA === lpB ? `<div class="card"><b>🪞 Ta sama liczba</b><p class="muted" style="margin-top:6px">Oboje macie Drogę Życia ${lpA}. W numerologii mówi się, że takie same liczby rozumieją się niemal bez słów, bo widzą w sobie swoje odbicie.</p></div>` : ""}
+      <div class="card"><b>✨ Co Was wzmacnia</b><ul class="ni-ul">${li(R.m)}</ul></div>
+      <div class="card"><b>🌗 Warto pamiętać</b><ul class="ni-ul">${li(R.w)}</ul></div>
+      <div class="card" style="border-color:rgba(245,158,11,.45)"><b>🕯️ Wskazówka</b><p class="muted" style="margin-top:6px">${esc(R.r)}</p></div>
+      <div class="card"><b>👥 Co każde z Was wnosi</b>${osoba(nA, lpA)}${osoba(nB, lpB)}</div>
+      <div class="card"><b>📅 Wasz rok ${y}</b>
+        <div style="margin-top:10px"><b>${esc(nA)} · Rok Osobisty ${pyA}</b><p class="muted small" style="margin:4px 0 0">${esc(PY_TXT[pyA])}</p></div>
+        <div style="margin-top:10px"><b>${esc(nB)} · Rok Osobisty ${pyB}</b><p class="muted small" style="margin:4px 0 0">${esc(PY_TXT[pyB])}</p></div>
+      </div>
+      <div class="card"><b>🌙 Pomysł na dziś</b><p class="muted" style="margin-top:6px">Zapiszcie rano swoje sny i porównajcie je przy kawie. Wspólne opowiadanie snów zbliża.</p></div>
+      <details class="card"><summary><b>🔢 Jak to liczymy</b></summary>
+        <p class="muted small" style="margin-top:8px"><b>${esc(nA)}</b>, ${esc(dataDlugo(p.data))}:<br>${krokiLP(p.data).map(esc).join("<br>")}<br>Droga Życia: <b>${lpA}</b></p>
+        <p class="muted small"><b>${esc(nB)}</b>, ${esc(dataDlugo(dataB))}:<br>${krokiLP(dataB).map(esc).join("<br>")}<br>Droga Życia: <b>${lpB}</b></p>
+        <p class="muted small"><b>Liczba Związku:</b> ${esc(sumaTxt)}</p>
+      </details>
+      <button class="btn full" id="zgShare" style="margin-top:6px">📤 Udostępnij wynik</button>
+      <p class="muted small" style="text-align:center;margin-top:10px">Numerologia to symboliczna mapa, nie wyrok. Różne szkoły numerologii podają różne tabele „zgodności”, dlatego nie ma tu procentów. Pokazujemy to, co wynika z cyfr Waszych dat i z tradycyjnych znaczeń liczb. Każda relacja jest wyjątkowa.</p>`;
+    $("zgShare").onclick = zgUdostepnij;
+    show("zgod");
+  }
+
+  // Karta do udostępnienia (PNG 1080×1350, tekst z dala od krawędzi)
+  async function zgKarta(z) {
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1e1038"); bg.addColorStop(1, "#0b1020");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const F = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    g.fillStyle = "#e9d5ff"; g.font = `700 64px ${F}`; g.fillText("Zgodność numerologiczna", W / 2, 190, 820);
+    g.fillStyle = "#a78bfa"; g.font = `400 36px ${F}`; g.fillText("policzona z cyfr dat urodzenia", W / 2, 255, 820);
+    const circ = (cx, cy, n, zloty) => {
+      const r = 100, gr = g.createRadialGradient(cx, cy, 10, cx, cy, r);
+      if (zloty) { gr.addColorStop(0, "rgba(245,158,11,.55)"); gr.addColorStop(1, "rgba(245,158,11,.12)"); g.strokeStyle = "rgba(245,158,11,.9)"; }
+      else { gr.addColorStop(0, "rgba(168,85,247,.55)"); gr.addColorStop(1, "rgba(99,102,241,.15)"); g.strokeStyle = "rgba(168,85,247,.9)"; }
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = gr; g.fill(); g.lineWidth = 4; g.stroke();
+      g.fillStyle = "#fff"; g.font = `800 96px ${F}`; g.fillText(String(n), cx, cy + 4);
+    };
+    const cy = 540;
+    circ(220, cy, z.lpA, false); circ(540, cy, z.lpB, false); circ(860, cy, z.rel, true);
+    g.fillStyle = "#c4b5fd"; g.font = `600 72px ${F}`; g.fillText("+", 380, cy); g.fillText("=", 700, cy);
+    g.fillStyle = "#d1d5db"; g.font = `500 38px ${F}`;
+    g.fillText(z.nA, 220, cy + 150, 230); g.fillText(z.nB, 540, cy + 150, 230);
+    g.fillStyle = "#fcd34d"; g.fillText("Liczba Związku", 860, cy + 150, 230);
+    g.fillStyle = "#fcd34d"; g.font = `700 64px ${F}`; g.fillText(z.R.h, W / 2, 855, 840);
+    // opis: pierwsze zdania (do ok. 170 znaków), zawinięte do 820 px, maks. 4 linie
+    g.fillStyle = "#e5e7eb"; g.font = `400 40px ${F}`;
+    const zd = z.R.o.split(". ").map((t, i, arr) => i < arr.length - 1 ? t + "." : t);
+    let opis = zd[0]; for (let i = 1; i < zd.length && (opis + " " + zd[i]).length <= 170; i++) opis += " " + zd[i];
+    const linie = []; let linia = "";
+    for (const sl of opis.split(" ")) { const t = linia ? linia + " " + sl : sl; if (g.measureText(t).width > 820 && linia) { linie.push(linia); linia = sl; } else linia = t; }
+    if (linia) linie.push(linia);
+    linie.slice(0, 4).forEach((t, i) => g.fillText(i === 3 && linie.length > 4 ? t + "…" : t, W / 2, 940 + i * 56));
+    g.fillStyle = "#a78bfa"; g.font = `700 44px ${F}`; g.fillText("Dziennik Snów", W / 2, 1215);
+    g.fillStyle = "#9ca3af"; g.font = `400 34px ${F}`; g.fillText("dzienniksnow.pl", W / 2, 1270);
+    return await new Promise(r => c.toBlob(b => r(b), "image/png"));
+  }
+  async function zgUdostepnij() {
+    if (!zgOstatni) return;
+    const z = zgOstatni;
+    let plik = null;
+    try { const b = await zgKarta(z); if (b) plik = new File([b], "zgodnosc-numerologiczna.png", { type: "image/png" }); } catch (e) { plik = null; }
+    wyslij(`Nasza Liczba Związku to ${z.rel}: ${z.R.h} 💞 Sprawdź swoją zgodność w Dzienniku Snów.`, plik);
+  }
+
+  function zapiszPare(imie, data) {
+    const l = LS.get("pary", []).filter(x => !(x.data === data && (x.imie || "") === (imie || "")));
+    l.unshift({ imie: imie || "", data }); LS.set("pary", l.slice(0, 8));
+  }
+  function renderPary() {
+    const l = LS.get("pary", []);
+    $("zgPary").innerHTML = l.length ? `<p class="muted small" style="margin:14px 0 0">Ostatnio sprawdzane (dotknij, aby zobaczyć):</p>` + l.map((x, i) => `<span class="chip purple zg-chip" data-i="${i}">${esc(x.imie || dataKrotko(x.data))}<b data-x="${i}" title="Usuń">✕</b></span>`).join("") : "";
+  }
+  $("zgPary").onclick = e => {
+    const l = LS.get("pary", []);
+    const x = e.target.closest("[data-x]");
+    if (x) { l.splice(+x.dataset.x, 1); LS.set("pary", l); renderPary(); return; }
+    const c = e.target.closest("[data-i]"); if (!c) return;
+    const o = l[+c.dataset.i]; if (o) { $("zgName").value = o.imie || ""; $("zgDate").value = o.data; pokazZgodnosc(o.imie, o.data); }
+  };
+  $("zgGo").onclick = () => {
+    const data = $("zgDate").value, imie = $("zgName").value.trim();
+    if (!data || data < "1900-01-01" || data > new Date().toISOString().slice(0, 10)) return toast("Wpisz poprawną datę urodzenia tej osoby.");
+    zapiszPare(imie, data); renderPary(); pokazZgodnosc(imie, data);
+  };
+  $("zgBack").onclick = () => show("num");
+
+  /* =====================================================
      ŻYCZENIA URODZINOWE
      ===================================================== */
   const ZYCZENIA = [
@@ -747,7 +922,7 @@
   let current = "home";
   function show(v) {
     document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === (v === "numinfo" ? "num" : v)));
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === (v === "numinfo" || v === "zgod" ? "num" : v)));
     $("tabs").classList.toggle("hide", v === "onb");
     current = v; window.scrollTo(0, 0);
     if (v !== "list") { trybWyboru = false; wybor.clear(); $("selBar").hidden = true; }
@@ -1323,6 +1498,8 @@
     $("numBirth").textContent = new Date(p.data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
     $("akaszaCard").hidden = !LS.get("akasza", false);
     $("akaszaCtx").value = LS.get("akaszaCtx", "");
+    $("zgDate").max = new Date().toISOString().slice(0, 10);
+    renderPary();
   }
   $("akaszaCtx").oninput = () => { LS.set("akaszaCtx", $("akaszaCtx").value); $("akaszaSaved").textContent = "Zapisano automatycznie ✓"; };
 
@@ -1351,7 +1528,7 @@
     const nagr = await dbAll("nagrania");
     const dane = {
       app: "dziennik-snow", wersja: 1, data: new Date().toISOString(),
-      profil: LS.get("profil", null), akasza: LS.get("akasza", false), akaszaCtx: LS.get("akaszaCtx", ""), zyczenia: LS.get("zyczenia", null),
+      profil: LS.get("profil", null), akasza: LS.get("akasza", false), akaszaCtx: LS.get("akaszaCtx", ""), zyczenia: LS.get("zyczenia", null), pary: LS.get("pary", []),
       sny: await dbAll("sny"),
       nagrania: await Promise.all(nagr.map(async r => ({ id: r.id, snId: r.snId, mime: r.mime, dur: r.dur, created: r.created, audio: await toB64(r.blob) })))
     };
@@ -1386,7 +1563,7 @@
       if (d.app !== "dziennik-snow") throw 0;
       if (!(await okno({ ikona: "⬆️", tytul: "Wczytać kopię?", tekst: `Kopia z ${fmtShort(d.data)}: ${d.sny.length} ${d.sny.length === 1 ? "sen" : "snów"}.\nSny, które już masz, zostaną; te same sny zostaną zaktualizowane z kopii.`, tak: "Wczytaj", nie: "Anuluj" }))) return;
       if (d.profil) LS.set("profil", d.profil);
-      LS.set("akasza", !!d.akasza); LS.set("akaszaCtx", d.akaszaCtx || ""); if (d.zyczenia) LS.set("zyczenia", d.zyczenia);
+      LS.set("akasza", !!d.akasza); LS.set("akaszaCtx", d.akaszaCtx || ""); if (d.zyczenia) LS.set("zyczenia", d.zyczenia); if (d.pary) LS.set("pary", d.pary);
       for (const s of d.sny) await dbPut("sny", s);
       for (const r of d.nagrania) { const blob = await (await fetch(r.audio)).blob(); await dbPut("nagrania", { id: r.id, snId: r.snId, mime: r.mime, dur: r.dur, created: r.created, blob }); }
       toast("Kopia wczytana ✓"); show("home");
@@ -1398,7 +1575,7 @@
     const w = await okno({ ikona: "⚠️", tytul: "Ostatnie potwierdzenie", tekst: "Wpisz USUŃ, aby potwierdzić.", tak: "Usuń wszystko", nie: "Anuluj", groznie: true, pole: { placeholder: "USUŃ" } });
     if (!w || w.toUpperCase() !== "USUŃ") { if (w !== null) toast("Nic nie usunięto."); return; }
     await tx("sny", "readwrite", s => s.clear()); await tx("nagrania", "readwrite", s => s.clear());
-    ["profil", "akasza", "akaszaCtx", "zyczenia", "lastBackup", "bdayShown"].forEach(k => localStorage.removeItem("ds_" + k));
+    ["profil", "akasza", "akaszaCtx", "zyczenia", "pary", "lastBackup", "bdayShown"].forEach(k => localStorage.removeItem("ds_" + k));
     toast("Wszystko usunięte. Możesz zacząć od nowa 🌙"); show("onb");
   };
 
@@ -1569,7 +1746,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-16-10";
+  const APP_V = "2026-12-17-1";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
