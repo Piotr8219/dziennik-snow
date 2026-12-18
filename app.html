@@ -401,7 +401,7 @@
 
       <div class="card" id="mxCard" hidden style="border-color:rgba(240,196,92,.5)">
         <div class="row between"><b>🔯 Matryca Przeznaczenia</b><span class="chip">wersja testowa</span></div>
-        <p class="muted small" style="margin:6px 0 8px">Mapa z Twojej daty urodzenia: osiem punktów, środek i punkty pośrednie, z krótkimi opisami i energią wybranego roku.</p>
+        <p class="muted small" style="margin:6px 0 8px">Mapa z Twojej daty urodzenia: punkty główne, rogi i centrum, z krótkimi opisami oraz etapem życia w wybranym roku.</p>
         <button class="btn full" id="mxGo">🔯 Otwórz matrycę</button>
       </div>
 
@@ -435,15 +435,15 @@
       <h1 style="font-size:1.4rem;margin:6px 0 4px">🔯 Matryca Przeznaczenia</h1>
       <p class="muted small" style="margin-bottom:10px">Z daty urodzenia: <span id="mxDate"></span>. Dotknij dowolnego kółka, aby przeczytać, co symbolizuje.</p>
       <div class="card" style="padding:8px 6px 12px"><div id="mxSvg"></div>
-        <p class="muted small" style="text-align:center;padding:0 10px">Duże kółka to punkty z Twojej daty, małe fioletowe to punkty pośrednie, złote w środku to centrum. Małe złote kółka na obwodzie to punkty wieku co 2,5 roku, dotknij któregokolwiek.</p></div>
+        <p class="muted small" style="text-align:center;padding:0 10px">Pokazane są tylko punkty, które mają potwierdzony schemat: cztery główne, cztery rogi i centrum. Liczby przy kółkach to wiek.</p></div>
       <div class="card" id="mxDetail"></div>
       <div class="card">
-        <b>🗓️ Co w wybranym roku?</b>
+        <b>🗓️ Etap życia w wybranym roku</b>
         <label for="mxRok" style="margin-top:8px">Rok</label>
         <select id="mxRok"></select>
         <div id="mxRokBody" style="margin-top:12px"></div>
       </div>
-      <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Opisy liczb są ogólne, kolejne dopiszemy etapami.</p>
+      <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Kolejne punkty dodamy dopiero, gdy będzie dla nich sprawdzony schemat.</p>
     </section>
 
     <section class="view" id="v-set">
@@ -893,13 +893,13 @@
   };
   const MX_RAYS = [
     { k: "A",  dx: -1,      dy: 0,       wiek: 0,  nazwa: "Osobowość", glowny: true,  opis: "Dzień urodzenia. W tej symbolice to Twoja osobowość: to, jak pokazujesz się światu i co niesiesz od początku." },
-    { k: "E",  dx: -.7071,  dy: -.7071,  wiek: 10, nazwa: "Połączenie: osobowość i duchowość", opis: "Suma dwóch sąsiednich punktów (dzień + miesiąc). Symbolicznie łączy to, jak działasz, z tym, co czujesz." },
+    { k: "E",  dx: -.7071,  dy: -.7071,  wiek: 10, nazwa: "Suma: dzień i miesiąc", opis: "Suma dwóch sąsiednich punktów: dzień + miesiąc." },
     { k: "B",  dx: 0,       dy: -1,      wiek: 20, nazwa: "Duchowość i intuicja", glowny: true, opis: "Miesiąc urodzenia. W tej symbolice to Twój duchowy potencjał i intuicja." },
-    { k: "Zh", dx: .7071,   dy: -.7071,  wiek: 30, nazwa: "Połączenie: duchowość i zasoby", opis: "Suma dwóch sąsiednich punktów (miesiąc + rok). Symbolicznie łączy intuicję z tym, jak budujesz swoje zasoby." },
+    { k: "Zh", dx: .7071,   dy: -.7071,  wiek: 30, nazwa: "Suma: miesiąc i rok", opis: "Suma dwóch sąsiednich punktów: miesiąc + rok." },
     { k: "V",  dx: 1,       dy: 0,       wiek: 40, nazwa: "Zasoby i materia", glowny: true, opis: "Suma cyfr roku urodzenia. W tej symbolice to materialne zasoby i predyspozycje, z którymi startujesz." },
-    { k: "Z",  dx: .7071,   dy: .7071,   wiek: 50, nazwa: "Połączenie: zasoby i lekcja", opis: "Suma dwóch sąsiednich punktów (rok + lekcja życia). Symbolicznie łączy to, co masz, z tym, czego się uczysz." },
+    { k: "Z",  dx: .7071,   dy: .7071,   wiek: 50, nazwa: "Suma: rok i lekcja życia", opis: "Suma dwóch sąsiednich punktów: rok + lekcja życia." },
     { k: "G",  dx: 0,       dy: 1,       wiek: 60, nazwa: "Lekcja życia", glowny: true, opis: "Suma trzech liczb: dnia, miesiąca i roku. W tej symbolice to główne zadanie, czyli czego uczysz się przez lata." },
-    { k: "I",  dx: -.7071,  dy: .7071,   wiek: 70, nazwa: "Połączenie: lekcja i osobowość", opis: "Suma dwóch sąsiednich punktów (lekcja życia + dzień). Symbolicznie łączy zadanie życiowe z Twoją osobowością." }
+    { k: "I",  dx: -.7071,  dy: .7071,   wiek: 70, nazwa: "Suma: lekcja życia i dzień", opis: "Suma dwóch sąsiednich punktów: lekcja życia + dzień." }
   ];
   const MX_CENTRUM = "Środek mapy: suma czterech punktów głównych. W tej symbolice to Twoja esencja i miejsce, do którego wracasz, gdy potrzebujesz równowagi.";
   function matrycaLicz(iso) {
@@ -910,21 +910,7 @@
   }
   function matrycaPunkty(c) {
     const cx = 180, cy = 185, R = 120, P = [];
-    MX_RAYS.forEach(r => {
-      const X = c[r.k], mid = r22(X + c.D), bliskoX = r22(X + mid), bliskoC = r22(mid + c.D);
-      const at = t => [Math.round(cx + r.dx * R * t), Math.round(cy + r.dy * R * t)];
-      P.push({ id: r.k, v: X, pos: at(1), r: r.glowny ? 16 : 14, rodzaj: r.glowny ? "glowny" : "rog", ray: r });
-      P.push({ id: r.k + "1", v: bliskoX, pos: at(.76), r: 10, rodzaj: "in", ray: r, gdzie: "przy punkcie «" + r.nazwa + "»" });
-      P.push({ id: r.k + "2", v: mid, pos: at(.53), r: 10, rodzaj: "in", ray: r, gdzie: "w połowie linii" });
-      P.push({ id: r.k + "3", v: bliskoC, pos: at(.32), r: 10, rodzaj: "in", ray: r, gdzie: "przy środku" });
-    });
-    MX_RAYS.forEach((r, k) => {
-      const q = MX_RAYS[(k + 1) % 8], p1 = [cx + r.dx * R, cy + r.dy * R], p2 = [cx + q.dx * R, cy + q.dy * R];
-      const sr = r22(c[r.k] + c[q.k]), lo = r22(c[r.k] + sr), hi = r22(sr + c[q.k]);
-      [[.29, lo, 2.5], [.5, sr, 5], [.71, hi, 7.5]].forEach(([t, v, dw], j) => {
-        P.push({ id: "w" + k + (j + 1), v, pos: [Math.round(p1[0] + (p2[0] - p1[0]) * t), Math.round(p1[1] + (p2[1] - p1[1]) * t)], r: 7, rodzaj: "wiek", wiek: r.wiek + dw, ray: r });
-      });
-    });
+    MX_RAYS.forEach(r => P.push({ id: r.k, v: c[r.k], pos: [Math.round(cx + r.dx * R), Math.round(cy + r.dy * R)], r: r.glowny ? 17 : 15, rodzaj: r.glowny ? "glowny" : "rog", ray: r }));
     P.push({ id: "D", v: c.D, pos: [cx, cy], r: 23, rodzaj: "centrum", ray: null });
     return P;
   }
@@ -951,38 +937,23 @@
     return s + `</svg>`;
   }
   const latka = n => n === 1 ? "rok" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "lata" : "lat";
-  const wiekTxt = a => Number.isInteger(a) ? `${a} ${latka(a)}` : `${String(a).replace(".", ",")} roku`;
   let mxSel = "D";
   function matrycaOpisPunktu(c, id) {
-    const p = matrycaPunkty(c).find(q => q.id === id) || matrycaPunkty(c).find(q => q.id === "D");
+    const P = matrycaPunkty(c), p = P.find(q => q.id === id) || P.find(q => q.id === "D");
     const [nazwa, opis] = MX_LICZBY[p.v];
-    let tytul, polozenie;
-    if (p.rodzaj === "centrum") { tytul = "Centrum"; polozenie = MX_CENTRUM; }
-    else if (p.rodzaj === "in") { tytul = "Punkt pośredni"; polozenie = `Leży ${p.gdzie} łączącej środek z punktem «${p.ray.nazwa}». Pokazuje, jak energia tego punktu przepływa do centrum.`; }
-    else if (p.rodzaj === "wiek") { const nast = MX_RAYS[(MX_RAYS.indexOf(p.ray) + 1) % 8]; tytul = "Punkt wieku: " + wiekTxt(p.wiek); polozenie = `Leży na obwodzie między punktami «${p.ray.nazwa}» i «${nast.nazwa}». Symbolicznie opisuje energię, która wychodzi na pierwszy plan około ${wiekTxt(p.wiek)} życia. Punkty co 2,5 roku są liczone według zwykłego schematu i czekają na potwierdzenie.`; }
-    else { tytul = p.ray.nazwa; polozenie = p.ray.opis + ` Na obwodzie odpowiada wiekowi ${p.ray.wiek} ${latka(p.ray.wiek)}.`; }
+    const tytul = p.rodzaj === "centrum" ? "Centrum" : p.ray.nazwa;
+    const polozenie = p.rodzaj === "centrum" ? MX_CENTRUM : p.ray.opis + ` Na obwodzie odpowiada wiekowi ${p.ray.wiek} ${latka(p.ray.wiek)}.`;
     return `<div class="row between" style="align-items:baseline"><b style="color:#f0c45c">${esc(tytul)}</b><span class="muted small">liczba ${p.v}: ${esc(nazwa)}</span></div>
       <p class="muted small" style="margin:6px 0 8px">${esc(polozenie)}</p>
       <p style="line-height:1.55">${esc(opis)}</p>`;
   }
   function matrycaRokHtml(c, rok) {
-    const ark = r22(c.A + c.B + sumDigits(rok));
-    const [nazwa, opis] = MX_LICZBY[ark];
     const wiek = rok - c.rok;
-    let etap = "";
-    if (wiek < 0) etap = `<p class="muted small" style="margin-top:8px">W ${rok} roku jeszcze się nie urodziłeś(aś), więc etap życia nie jest liczony.</p>`;
-    else {
-      const x = wiek % 80, seg = Math.floor(x / 10), j = (x - seg * 10) / 2.5;
-      const idAt = jj => jj === 0 ? MX_RAYS[seg].k : jj === 4 ? MX_RAYS[(seg + 1) % 8].k : "w" + seg + jj;
-      const PP = matrycaPunkty(c);
-      const lista = (Number.isInteger(j) ? [j] : [Math.floor(j), Math.ceil(j)]).map(jj => {
-        const q = PP.find(z => z.id === idAt(jj));
-        return `<div class="row between" style="margin-top:6px;gap:8px"><span class="small">${wiekTxt(seg * 10 + jj * 2.5)}: <b>${q.v}</b> (${esc(MX_LICZBY[q.v][0])})</span><button class="btn ghost" style="padding:6px 10px;font-size:.8rem;white-space:nowrap;flex:0 0 auto" data-id="${q.id}">Na wykresie</button></div>`;
-      }).join("");
-      etap = `<p class="muted small" style="margin-top:10px">W ${rok} roku kończysz ${wiek} ${latka(wiek)}. Na obwodzie matrycy odpowiadają temu wiekowi punkty:</p>${lista}<p class="muted small" style="margin-top:8px">Punkty co 2,5 roku są liczone według zwykłego schematu i czekają na potwierdzenie.</p>`;
-    }
-    return `<div class="num-big"><div class="num-circle gold">${ark}</div><div><b>Energia roku ${rok}: ${esc(nazwa)}</b><p class="muted small">Liczona z dnia i miesiąca urodzenia oraz cyfr roku ${rok}.</p></div></div>
-      <p style="margin-top:10px;line-height:1.55">${esc(opis)}</p>${etap}`;
+    if (wiek < 0) return `<p class="muted small">W ${rok} roku jeszcze się nie urodziłeś(aś).</p>`;
+    if (wiek >= 80) return `<p class="muted small">W ${rok} roku kończysz ${wiek} ${latka(wiek)}. Obwód matrycy obejmuje wiek od 0 do 80 lat.</p>`;
+    const seg = Math.floor(wiek / 10), a0 = seg * 10;
+    const wiersz = (r, w) => `<div class="row between" style="margin-top:8px;gap:8px"><span class="small">${w} lat: <b>${c[r.k]}</b> (${esc(MX_LICZBY[c[r.k]][0])}), ${esc(r.nazwa)}</span><button class="btn ghost" style="padding:6px 10px;font-size:.8rem;white-space:nowrap;flex:0 0 auto" data-id="${r.k}">Na wykresie</button></div>`;
+    return `<p>W ${rok} roku kończysz <b>${wiek} ${latka(wiek)}</b>. Ten etap życia (${a0}–${a0 + 10} lat) leży na obwodzie matrycy między punktami:</p>${wiersz(MX_RAYS[seg], a0)}${wiersz(MX_RAYS[(seg + 1) % 8], a0 + 10)}`;
   }
   function renderMatryca() {
     const p = LS.get("profil", {}); if (!p.data) return;
@@ -1916,7 +1887,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-18-2";
+  const APP_V = "2026-12-18-3";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
