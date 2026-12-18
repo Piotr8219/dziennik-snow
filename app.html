@@ -382,7 +382,7 @@
     </section>
 
     <section class="view" id="v-num">
-      <h1 style="margin-bottom:14px">Numerologia</h1>
+      <h1 style="margin-bottom:14px" id="numH1">Numerologia</h1>
       <div class="card num-click" id="lpCard"><div class="num-big"><div class="num-circle" id="lpNum"></div><div><div class="master" id="lpMaster"></div><b>Droga Życia</b><p class="muted small" id="lpText"></p><span class="ni-more">Dotknij, aby przeczytać więcej ›</span></div></div></div>
       <div class="card num-click" id="pyCard"><div class="num-big"><div class="num-circle gold" id="pyNum"></div><div><div class="master" id="pyMaster"></div><b id="pyTitle">Rok Osobisty</b><p class="muted small" id="pyText"></p><span class="ni-more">Dotknij, aby przeczytać więcej ›</span></div></div></div>
       <div class="card num-click" id="nyCard"><div class="num-big"><div class="num-circle" id="nyNum" style="opacity:.75"></div><div><div class="master" id="nyMaster"></div><b id="nyTitle">Następny Rok Osobisty</b><p class="muted small" id="nyText"></p><span class="ni-more">Dotknij, aby przeczytać więcej ›</span></div></div></div>
@@ -397,6 +397,12 @@
         <input id="zgDate" type="date" min="1900-01-01" />
         <button class="btn full" id="zgGo" style="margin-top:12px">💞 Sprawdź zgodność</button>
         <div id="zgPary"></div>
+      </div>
+
+      <div class="card" id="mxCard" hidden style="border-color:rgba(240,196,92,.5)">
+        <div class="row between"><b>🔯 Matryca Przeznaczenia</b><span class="chip">wersja testowa</span></div>
+        <p class="muted small" style="margin:6px 0 8px">Mapa z Twojej daty urodzenia: osiem punktów, środek i punkty pośrednie, z krótkimi opisami i energią wybranego roku.</p>
+        <button class="btn full" id="mxGo">🔯 Otwórz matrycę</button>
       </div>
 
       <div class="card" id="akaszaCard" hidden style="border-color:rgba(168,85,247,.5)">
@@ -421,6 +427,23 @@
       <button class="back" id="zgBack">← Wróć do numerologii</button>
       <h1 style="font-size:1.4rem;margin:6px 0 12px">💞 Zgodność numerologiczna</h1>
       <div id="zgBody"></div>
+    </section>
+
+    <!-- ============ MATRYCA PRZEZNACZENIA (wersja testowa, ukryta) ============ -->
+    <section class="view" id="v-matryca">
+      <button class="back" id="mxBack">← Wróć do numerologii</button>
+      <h1 style="font-size:1.4rem;margin:6px 0 4px">🔯 Matryca Przeznaczenia</h1>
+      <p class="muted small" style="margin-bottom:10px">Z daty urodzenia: <span id="mxDate"></span>. Dotknij dowolnego kółka, aby przeczytać, co symbolizuje.</p>
+      <div class="card" style="padding:8px 6px 12px"><div id="mxSvg"></div>
+        <p class="muted small" style="text-align:center;padding:0 10px">Duże kółka to punkty z Twojej daty, małe to punkty pośrednie, złote w środku to centrum. Liczby przy rogach to wiek.</p></div>
+      <div class="card" id="mxDetail"></div>
+      <div class="card">
+        <b>🗓️ Co w wybranym roku?</b>
+        <label for="mxRok" style="margin-top:8px">Rok</label>
+        <select id="mxRok"></select>
+        <div id="mxRokBody" style="margin-top:12px"></div>
+      </div>
+      <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Opisy liczb są ogólne, kolejne dopiszemy etapami.</p>
     </section>
 
     <section class="view" id="v-set">
@@ -838,6 +861,136 @@
   $("zgBack").onclick = () => show("num");
 
   /* =====================================================
+     MATRYCA PRZEZNACZENIA (wersja testowa, ukryta)
+     Punkty liczone wprost z daty urodzenia, sprowadzane do 1–22.
+     Włączenie: link z ?matryca albo 5 szybkich dotknięć napisu „Numerologia".
+     Symboliczna mapa, bez potwierdzenia naukowego.
+     ===================================================== */
+  const r22 = n => { while (n > 22) n = sumDigits(n); return n; };
+  const MX_LICZBY = {
+    1: ["Początek", "Energia inicjatywy. Masz w rękach narzędzia, żeby zacząć coś swojego: pomysł, słowo, decyzję. Symbolicznie to siła woli, która zamienia plan w działanie."],
+    2: ["Cisza", "Energia wewnętrznej wiedzy. Intuicja, spokój i uważność na to, co szepcze pod powierzchnią. Symbolicznie to dar słuchania siebie, także przez sny."],
+    3: ["Obfitość", "Energia twórczości i troski. Piękno, ciepło i umiejętność, by coś w życiu rosło: relacje, pomysły, dom. Symbolicznie to płodność w szerokim sensie."],
+    4: ["Struktura", "Energia porządku i odpowiedzialności. Plan, stabilność i zdolność prowadzenia innych. Symbolicznie to budowanie fundamentów, na których można stanąć razem."],
+    5: ["Mądrość", "Energia nauki i przekazu. Wartości, tradycja, mentoring: uczenie się od mistrzów i dzielenie się wiedzą. Symbolicznie to nauczyciel i uczeń w jednej osobie."],
+    6: ["Wybór serca", "Energia relacji i wyborów. Miłość, harmonia, poczucie piękna i decyzje zgodne z sercem. Symbolicznie to odkrywanie, co naprawdę jest dla Ciebie ważne."],
+    7: ["Kierunek", "Energia ruchu do przodu. Determinacja i zdolność prowadzenia różnych sił w jedną stronę. Symbolicznie to droga, na której pewnie trzymasz wodze."],
+    8: ["Równowaga", "Energia uczciwości i bilansu. Jasność, odpowiedzialność za własne decyzje i dbanie o równe zasady. Symbolicznie to waga, na której wszystko znajduje swoje miejsce."],
+    9: ["Głębia", "Energia refleksji. Czas dla siebie, doświadczenie i spokojna mądrość, która pomaga innym znaleźć drogę. Symbolicznie to latarnia niesiona w ciszy."],
+    10: ["Cykle", "Energia zmiany i dobrych okazji. Życie porusza się falami, a Ty uczysz się łapać właściwy moment. Symbolicznie to zaufanie do rytmu, w którym wszystko wraca na nowo."],
+    11: ["Łagodna siła", "Energia odwagi serca. Cierpliwość, opanowanie i ciepło zamiast nacisku. Symbolicznie to siła, która oswaja zamiast walczyć."],
+    12: ["Nowa perspektywa", "Energia pauzy i innego spojrzenia. Czasem trzeba się zatrzymać, żeby zobaczyć sprawę od drugiej strony. Symbolicznie to odpuszczenie kontroli i wgląd, który z niego wyrasta."],
+    13: ["Transformacja", "Energia domykania i odnowy. Koniec jednego etapu robi miejsce na nowy. Symbolicznie to zrzucanie tego, co już nie służy, i lekkość, która przychodzi potem."],
+    14: ["Złoty środek", "Energia łączenia przeciwieństw. Cierpliwość, harmonia i mieszanie składników w dobrych proporcjach. Symbolicznie to uzdrawiająca równowaga między sercem a rozumem."],
+    15: ["Magnetyzm", "Energia przyciągania i pasji. Silne pragnienia, urok osobisty i świadomość własnych nawyków. Symbolicznie to nauka kierowania swoją mocą tak, by to Twoje wybory prowadziły Ciebie."],
+    16: ["Przebudzenie", "Energia nagłego olśnienia. Stare konstrukcje ustępują prawdzie, a na jej gruncie można zbudować coś trwalszego. Symbolicznie to oczyszczenie i świeże otwarcie."],
+    17: ["Nadzieja", "Energia inspiracji i spokoju. Wiara w dobry kierunek, talent i uzdrawiająca lekkość. Symbolicznie to światło, które prowadzi także w nocy."],
+    18: ["Wyobraźnia", "Energia snów i intuicji. Wrażliwość, fantazja i to, co ukryte, a czeka na odkrycie. Symbolicznie to podróż przez wodę snów, więc dziennik snów pasuje tu szczególnie dobrze."],
+    19: ["Radość", "Energia ciepła i sukcesu. Otwartość, widoczność i dzielenie się światłem. Symbolicznie to dzień, w którym wszystko jest jasne."],
+    20: ["Odnowa", "Energia wezwania do nowego etapu. Rozpoznanie własnego powołania i pogodzenie się z przeszłością. Symbolicznie to usłyszenie własnego imienia i odpowiedź na nie."],
+    21: ["Spełnienie", "Energia ukończenia i harmonii. Domykanie dużych celów, podróże i poczucie, że jesteś na swoim miejscu. Symbolicznie to taniec całości."],
+    22: ["Wolność", "Energia nowego początku i ufności. Spontaniczność, dziecięca radość i krok w nieznane z lekkim sercem. Symbolicznie to wolność od zbędnego bagażu."]
+  };
+  const MX_RAYS = [
+    { k: "A",  dx: -1,      dy: 0,       wiek: 0,  nazwa: "Osobowość", glowny: true,  opis: "Dzień urodzenia. W tej symbolice to Twoja osobowość: to, jak pokazujesz się światu i co niesiesz od początku." },
+    { k: "E",  dx: -.7071,  dy: -.7071,  wiek: 10, nazwa: "Połączenie: osobowość i duchowość", opis: "Suma dwóch sąsiednich punktów (dzień + miesiąc). Symbolicznie łączy to, jak działasz, z tym, co czujesz." },
+    { k: "B",  dx: 0,       dy: -1,      wiek: 20, nazwa: "Duchowość i intuicja", glowny: true, opis: "Miesiąc urodzenia. W tej symbolice to Twój duchowy potencjał i intuicja." },
+    { k: "Zh", dx: .7071,   dy: -.7071,  wiek: 30, nazwa: "Połączenie: duchowość i zasoby", opis: "Suma dwóch sąsiednich punktów (miesiąc + rok). Symbolicznie łączy intuicję z tym, jak budujesz swoje zasoby." },
+    { k: "V",  dx: 1,       dy: 0,       wiek: 40, nazwa: "Zasoby i materia", glowny: true, opis: "Suma cyfr roku urodzenia. W tej symbolice to materialne zasoby i predyspozycje, z którymi startujesz." },
+    { k: "Z",  dx: .7071,   dy: .7071,   wiek: 50, nazwa: "Połączenie: zasoby i lekcja", opis: "Suma dwóch sąsiednich punktów (rok + lekcja życia). Symbolicznie łączy to, co masz, z tym, czego się uczysz." },
+    { k: "G",  dx: 0,       dy: 1,       wiek: 60, nazwa: "Lekcja życia", glowny: true, opis: "Suma trzech liczb: dnia, miesiąca i roku. W tej symbolice to główne zadanie, czyli czego uczysz się przez lata." },
+    { k: "I",  dx: -.7071,  dy: .7071,   wiek: 70, nazwa: "Połączenie: lekcja i osobowość", opis: "Suma dwóch sąsiednich punktów (lekcja życia + dzień). Symbolicznie łączy zadanie życiowe z Twoją osobowością." }
+  ];
+  const MX_CENTRUM = "Środek mapy: suma czterech punktów głównych. W tej symbolice to Twoja esencja i miejsce, do którego wracasz, gdy potrzebujesz równowagi.";
+  function matrycaLicz(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const A = r22(d), B = m, V = r22(sumDigits(y));
+    const G = r22(A + B + V), D = r22(A + B + V + G);
+    return { A, B, V, G, D, E: r22(A + B), Zh: r22(B + V), Z: r22(V + G), I: r22(G + A), rok: y };
+  }
+  function matrycaPunkty(c) {
+    const cx = 180, cy = 185, R = 120, P = [];
+    MX_RAYS.forEach(r => {
+      const X = c[r.k], mid = r22(X + c.D), bliskoX = r22(X + mid), bliskoC = r22(mid + c.D);
+      const at = t => [Math.round(cx + r.dx * R * t), Math.round(cy + r.dy * R * t)];
+      P.push({ id: r.k, v: X, pos: at(1), r: r.glowny ? 17 : 15, rodzaj: r.glowny ? "glowny" : "rog", ray: r });
+      P.push({ id: r.k + "1", v: bliskoX, pos: at(.76), r: 10, rodzaj: "in", ray: r, gdzie: "przy punkcie «" + r.nazwa + "»" });
+      P.push({ id: r.k + "2", v: mid, pos: at(.53), r: 10, rodzaj: "in", ray: r, gdzie: "w połowie linii" });
+      P.push({ id: r.k + "3", v: bliskoC, pos: at(.32), r: 10, rodzaj: "in", ray: r, gdzie: "przy środku" });
+    });
+    P.push({ id: "D", v: c.D, pos: [cx, cy], r: 23, rodzaj: "centrum", ray: null });
+    return P;
+  }
+  function matrycaSVG(c, sel) {
+    const P = matrycaPunkty(c), at = id => P.find(p => p.id === id).pos, poly = ids => ids.map(i => at(i).join(",")).join(" ");
+    let s = `<svg viewBox="0 0 360 380" width="100%" role="img" aria-label="Matryca Przeznaczenia" style="display:block">`;
+    s += `<polygon points="${poly(["A", "E", "B", "Zh", "V", "Z", "G", "I"])}" fill="none" stroke="#6f5fb0" stroke-width="1"/>`;
+    s += `<polygon points="${poly(["A", "B", "V", "G"])}" fill="none" stroke="#9a8bd8" stroke-width="1.3"/>`;
+    s += `<polygon points="${poly(["E", "Zh", "Z", "I"])}" fill="none" stroke="#9a8bd8" stroke-width="1.3"/>`;
+    MX_RAYS.forEach(r => { const p = at(r.k); s += `<line x1="${p[0]}" y1="${p[1]}" x2="180" y2="185" stroke="#6f5fb0" stroke-width="1" stroke-dasharray="3 3"/>`; });
+    MX_RAYS.forEach(r => {
+      const bok = Math.abs(r.dx) === 1;
+      const x = bok ? Math.round(180 + r.dx * (120 + 24)) : Math.round(180 + r.dx * (120 + 31)), y = Math.round(185 + r.dy * (120 + 31) + 4);
+      s += `<text x="${x}" y="${y}" text-anchor="${bok ? (r.dx > 0 ? "start" : "end") : "middle"}" font-size="11" fill="#a99ad8">${r.wiek} lat</text>`;
+    });
+    P.forEach(p => {
+      const wyb = p.id === sel;
+      const fill = p.rodzaj === "centrum" ? "#f0c45c" : p.rodzaj === "glowny" ? "#3a2680" : p.rodzaj === "rog" ? "#2f1f6d" : "#241552";
+      const obw = wyb ? "#ffffff" : p.rodzaj === "centrum" ? "#ffffff" : p.rodzaj === "glowny" ? "#f0c45c" : p.rodzaj === "rog" ? "#cdc3f0" : "#8f7fd0";
+      const tekst = p.rodzaj === "centrum" ? "#281258" : "#ffffff";
+      const fs = p.rodzaj === "centrum" ? 19 : p.rodzaj === "in" ? 11 : 15;
+      s += `<g data-id="${p.id}" style="cursor:pointer"><circle cx="${p.pos[0]}" cy="${p.pos[1]}" r="${p.r}" fill="${fill}" stroke="${obw}" stroke-width="${wyb ? 3 : 1.3}"/><text x="${p.pos[0]}" y="${p.pos[1] + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tekst}" style="pointer-events:none">${p.v}</text></g>`;
+    });
+    return s + `</svg>`;
+  }
+  const latka = n => n === 1 ? "rok" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "lata" : "lat";
+  let mxSel = "D";
+  function matrycaOpisPunktu(c, id) {
+    const p = matrycaPunkty(c).find(q => q.id === id) || matrycaPunkty(c).find(q => q.id === "D");
+    const [nazwa, opis] = MX_LICZBY[p.v];
+    let tytul, polozenie;
+    if (p.rodzaj === "centrum") { tytul = "Centrum"; polozenie = MX_CENTRUM; }
+    else if (p.rodzaj === "in") { tytul = "Punkt pośredni"; polozenie = `Leży ${p.gdzie} łączącej środek z punktem «${p.ray.nazwa}». Pokazuje, jak energia tego punktu przepływa do centrum.`; }
+    else { tytul = p.ray.nazwa; polozenie = p.ray.opis + ` Na obwodzie odpowiada wiekowi ${p.ray.wiek} ${latka(p.ray.wiek)}.`; }
+    return `<div class="row between" style="align-items:baseline"><b style="color:#f0c45c">${esc(tytul)}</b><span class="muted small">liczba ${p.v}: ${esc(nazwa)}</span></div>
+      <p class="muted small" style="margin:6px 0 8px">${esc(polozenie)}</p>
+      <p style="line-height:1.55">${esc(opis)}</p>`;
+  }
+  function matrycaRokHtml(c, rok) {
+    const ark = r22(c.A + c.B + sumDigits(rok));
+    const [nazwa, opis] = MX_LICZBY[ark];
+    const wiek = rok - c.rok;
+    let etap = "";
+    if (wiek < 0) etap = `<p class="muted small" style="margin-top:8px">W ${rok} roku jeszcze się nie urodziłeś(aś), więc etap życia nie jest liczony.</p>`;
+    else {
+      const seg = Math.floor(wiek / 10) % 8, od = MX_RAYS[seg], doo = MX_RAYS[(seg + 1) % 8];
+      const a0 = Math.floor(wiek / 10) * 10;
+      etap = `<p class="muted small" style="margin-top:10px">W ${rok} roku kończysz ${wiek} ${latka(wiek)}. Ten etap życia (${a0}–${a0 + 10} lat) leży na obwodzie między punktami «${esc(od.nazwa)}» (${c[od.k]}: ${esc(MX_LICZBY[c[od.k]][0])}) a «${esc(doo.nazwa)}» (${c[doo.k]}: ${esc(MX_LICZBY[c[doo.k]][0])}). Wiek jest tu pokazany z dokładnością do 10 lat.</p>`;
+    }
+    return `<div class="num-big"><div class="num-circle gold">${ark}</div><div><b>Energia roku ${rok}: ${esc(nazwa)}</b><p class="muted small">Liczona z dnia i miesiąca urodzenia oraz cyfr roku ${rok}.</p></div></div>
+      <p style="margin-top:10px;line-height:1.55">${esc(opis)}</p>${etap}`;
+  }
+  function renderMatryca() {
+    const p = LS.get("profil", {}); if (!p.data) return;
+    const c = matrycaLicz(p.data);
+    const sel = $("mxRok"); if (!sel.options.length) { const y0 = new Date().getFullYear(); for (let y = y0; y <= y0 + 12; y++) { const o = document.createElement("option"); o.value = y; o.textContent = y; sel.appendChild(o); } sel.value = y0 + 1; }
+    $("mxSvg").innerHTML = matrycaSVG(c, mxSel);
+    $("mxDetail").innerHTML = matrycaOpisPunktu(c, mxSel);
+    $("mxRokBody").innerHTML = matrycaRokHtml(c, +sel.value);
+    $("mxDate").textContent = new Date(p.data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+  }
+  $("mxSvg").onclick = e => { const g = e.target.closest("[data-id]"); if (!g) return; mxSel = g.dataset.id; renderMatryca(); };
+  $("mxRok").onchange = renderMatryca;
+  $("mxGo").onclick = () => { mxSel = "D"; show("matryca"); };
+  $("mxBack").onclick = () => show("num");
+  try { if (new URLSearchParams(location.search).has("matryca")) LS.set("matryca", true); } catch (e) {}
+  let mxTaps = 0, mxT = 0;
+  $("numH1").onclick = () => {
+    const t = Date.now(); mxTaps = t - mxT < 1500 ? mxTaps + 1 : 1; mxT = t;
+    if (mxTaps >= 5) { mxTaps = 0; const on = !LS.get("matryca", false); LS.set("matryca", on); renderNum(); toast(on ? "Matryca włączona (wersja testowa)" : "Matryca wyłączona"); }
+  };
+
+  /* =====================================================
      ŻYCZENIA URODZINOWE
      ===================================================== */
   const ZYCZENIA = [
@@ -922,7 +1075,7 @@
   let current = "home";
   function show(v) {
     document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === (v === "numinfo" || v === "zgod" ? "num" : v)));
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === (v === "numinfo" || v === "zgod" || v === "matryca" ? "num" : v)));
     $("tabs").classList.toggle("hide", v === "onb");
     current = v; window.scrollTo(0, 0);
     if (v !== "list") { trybWyboru = false; wybor.clear(); $("selBar").hidden = true; }
@@ -930,6 +1083,7 @@
     if (v === "list") renderList();
     if (v === "odk") renderOdk();
     if (v === "num") renderNum();
+    if (v === "matryca") renderMatryca();
     if (v === "set") renderSet();
   }
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { stopIfRecording(); if (typeof stopDict === "function") stopDict(); show(b.dataset.v); });
@@ -1497,6 +1651,7 @@
     $("nyCard").onclick = () => pokazNumInfo("py", ny, `Rok Osobisty ${y + 1}: ${ny}`);
     $("numBirth").textContent = new Date(p.data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
     $("akaszaCard").hidden = !LS.get("akasza", false);
+    $("mxCard").hidden = !LS.get("matryca", false);
     $("akaszaCtx").value = LS.get("akaszaCtx", "");
     $("zgDate").max = new Date().toISOString().slice(0, 10);
     renderPary();
@@ -1746,7 +1901,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-17-1";
+  const APP_V = "2026-12-18-1";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
