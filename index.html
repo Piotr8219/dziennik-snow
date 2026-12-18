@@ -1013,6 +1013,47 @@
     document.querySelectorAll('a[href="#ios"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); otworz("ios"); }));
     document.querySelectorAll('a[href="#android"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); otworz("android"); }));
     if (location.hash === "#instaluj") otworz();
+
+    // Ekran startowy dla osób z reklam i z Instagrama/Facebooka: jeden cel – instalacja
+    (function () {
+      try {
+        const q = new URLSearchParams(location.search);
+        const zr = (q.get("z") || q.get("utm_source") || "").toLowerCase();
+        const zReklamy = /^(ig|instagram|facebook|fb|meta)$/.test(zr) || q.has("fbclid");
+        const zainst = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+        if (zainst || location.hash === "#instaluj" || sessionStorage.getItem("ds_start_zamkniety")) return;
+        if (!zReklamy && !(wAplikacji && (jestIOS || jestAndroid))) return;
+        const s = document.createElement("div");
+        s.id = "startReklama";
+        s.style.cssText = "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#2a1b5c 0%,#0d0a24 70%);color:#fff;text-align:center;overflow:auto";
+        s.innerHTML = `<div style="max-width:420px;width:100%">
+          <div style="font-size:3.2rem;line-height:1">🌙</div>
+          <h1 style="font-size:1.75rem;margin:14px 0 8px;line-height:1.25">Pamiętasz, co Ci się dziś śniło?</h1>
+          <p style="opacity:.85;margin:0 0 20px;font-size:1.02rem">Dziennik Snów zapisze Twój sen w 10 sekund – zanim zdąży uciec.</p>
+          <div style="display:grid;gap:10px;text-align:left;margin:0 auto 24px;max-width:330px;font-size:.98rem">
+            <div>🎙️ Nagrywasz sen głosem zaraz po przebudzeniu</div>
+            <div>🔢 Poznajesz swoją numerologię – za darmo</div>
+            <div>🔒 Bez rejestracji, sny zostają w Twoim telefonie</div>
+          </div>
+          <a id="startInst" href="#" style="display:block;background:linear-gradient(135deg,#f59e0b,#f97316);color:#1a1033;font-weight:800;font-size:1.15rem;padding:16px 18px;border-radius:16px;text-decoration:none;box-shadow:0 10px 30px rgba(245,158,11,.35)">✨ Zainstaluj za darmo</a>
+          <p style="opacity:.65;font-size:.85rem;margin:10px 0 18px">${wAplikacji ? `Otworzy się ${jestIOS ? "Safari" : "Chrome"} z krótką instrukcją – to 10 sekund.` : "iPhone i Android · bez sklepu z aplikacjami"}</p>
+          <a id="startZamknij" href="#" style="color:#c4b5fd;font-size:.95rem">Najpierw zobacz stronę ›</a>
+        </div>`;
+        const pokaz = () => {
+          document.body.appendChild(s);
+          const pasek = document.getElementById("pasekApka"); if (pasek) pasek.style.display = "none";
+          s.querySelector("#startInst").onclick = (e) => {
+            if (wAplikacji) { window.dsZdarzenie && window.dsZdarzenie("pasek_klik"); e.currentTarget.href = linkPrzegladarki(); return; }
+            e.preventDefault(); sessionStorage.setItem("ds_start_zamkniety", "1"); s.remove(); otworz();
+          };
+          s.querySelector("#startZamknij").onclick = (e) => {
+            e.preventDefault(); sessionStorage.setItem("ds_start_zamkniety", "1"); s.remove();
+            const pasek = document.getElementById("pasekApka"); if (pasek) pasek.style.display = "flex";
+          };
+        };
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pokaz); else pokaz();
+      } catch (e) {}
+    })();
   </script>
 
   <script src="stat.js" defer></script>
