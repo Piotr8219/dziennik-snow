@@ -433,37 +433,24 @@
     <section class="view" id="v-matryca">
       <button class="back" id="mxBack">← Wróć do numerologii</button>
       <h1 style="font-size:1.4rem;margin:6px 0 4px">🔯 Matryca Przeznaczenia</h1>
-      <p class="muted" style="margin-bottom:10px">Mapa z daty urodzenia: <b id="mxDate"></b></p>
-      <div class="card">
-        <b>📖 Jak to czytać (30 sekund)</b>
-        <ol style="margin:8px 0 0 18px;padding:0;line-height:1.6">
-          <li>Mapa powstała z Twojej daty urodzenia. Każde kółko to jedna liczba od 1 do 22.</li>
-          <li><b>Dotknij dowolnego kółka.</b> Pod mapą zobaczysz, co to za punkt, skąd wzięła się jego liczba i co ta liczba oznacza.</li>
-          <li>Wielkie kółka to cztery punkty główne (dzień, miesiąc, rok i dół) oraz centrum. Małe kółka są wyliczone z głównych.</li>
-          <li>Jeśli suma wychodzi większa niż 22, dodajemy jej cyfry (np. 26 to 2 + 6 = 8). Dlatego na mapie są tylko liczby 1–22.</li>
-          <li>Niżej znajdziesz listę wszystkich punktów, przeznaczenia, czakry i pierścień lat. <b>Dotknij dowolnego wiersza</b>, a rozwinie się jego opis. Wybierz rok, żeby zobaczyć, który punkt obowiązuje w tym roku.</li>
-        </ol>
-      </div>
+      <p class="muted" style="margin-bottom:10px">Z daty urodzenia: <b id="mxDate"></b>. <b>Dotknij liczby</b>, a zobaczysz jej opis.</p>
       <div class="card" style="padding:8px 6px 12px"><div id="mxSvg"></div>
-        <div class="muted small" style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:4px 10px 0">
-          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#3a2680;border:2px solid #f0c45c;vertical-align:-1px"></span> punkty główne</span>
-          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#2f1f6d;border:2px solid #cdc3f0;vertical-align:-1px"></span> rogi</span>
-          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#241552;border:2px solid #8f7fd0;vertical-align:0"></span> punkty pomocnicze</span>
-          <span>„… lat” przy brzegu: wiek tego punktu</span>
-        </div></div>
+        <div style="text-align:center;padding-top:4px"><button class="btn ghost" id="mxAllBtn" style="padding:6px 12px;font-size:.85rem"></button></div></div>
       <div class="card" id="mxDetail"></div>
-      <div class="card"><b>📍 Wszystkie punkty</b><p class="muted small" style="margin:4px 0 0">Dotknij nazwy punktu, a jego opis pokaże się pod mapą.</p><div id="mxChips"></div></div>
-      <div class="card"><b>🧭 Przeznaczenia</b><p class="muted small" style="margin:4px 0 0">Osiem liczb wyliczonych z punktów mapy. Dotknij wiersza, żeby zobaczyć, skąd się wziął i co znaczy.</p><div id="mxPrzezn"></div></div>
-      <div class="card"><b>🌀 Czakry</b><p class="muted small" style="margin:4px 0 0">Siedem czakr, każda w trzech liczbach: fizyka, energia i emocje (suma tych dwóch). Dotknij wiersza, żeby zobaczyć opis.</p><div id="mxCzakry"></div></div>
       <div class="card">
-        <b>🗓️ Który punkt obowiązuje w wybranym roku</b>
-        <p class="muted small" style="margin:4px 0 0">Wybierz rok, a zobaczysz, ile lat wtedy skończysz i który punkt pierścienia lat wtedy obowiązuje. Po zmianie roku zmieni się też opis.</p>
-        <label for="mxRok" style="margin-top:8px">Rok</label>
+        <b>🗓️ Twoja liczba w wybranym roku</b>
+        <label for="mxRok" style="margin-top:8px">Wybierz rok</label>
         <select id="mxRok"></select>
-        <div id="mxRokBody" style="margin-top:12px"></div>
+        <div id="mxRokBody" style="margin-top:6px"></div>
       </div>
-      <div class="card"><b>⭕ Pierścień lat (0–80)</b><p class="muted small" style="margin:4px 0 0">Obwód mapy to oś życia od 0 do 80 lat. Punkty leżą co 1,25 roku. Dotknij dziesięciolatki, a potem wybranego wieku, żeby zobaczyć opis liczby.</p><div id="mxRing"></div>
-        <p class="muted small" style="margin-top:10px">Dla lat życia 4–5 i 9–10 w każdej dekadzie źródła nie podają punktu, więc go nie pokazujemy.</p></div>
+      <details class="card">
+        <summary style="cursor:pointer"><b>📚 Więcej (dla ciekawych)</b> <span class="muted small">pozostałe punkty, przeznaczenia, czakry, lata</span></summary>
+        <p style="margin:16px 0 0"><b>📍 Wszystkie punkty</b></p><p class="muted small" style="margin:2px 0 0">Dotknij nazwy, a opis pokaże się pod mapą.</p><div id="mxChips"></div>
+        <p style="margin:20px 0 0"><b>🧭 Przeznaczenia</b></p><p class="muted small" style="margin:2px 0 0">Dotknij wiersza, żeby zobaczyć opis.</p><div id="mxPrzezn"></div>
+        <p style="margin:20px 0 0"><b>🌀 Czakry</b></p><p class="muted small" style="margin:2px 0 0">Każda czakra ma trzy liczby: fizyka, energia i emocje. Dotknij wiersza, żeby zobaczyć opis.</p><div id="mxCzakry"></div>
+        <p style="margin:20px 0 0"><b>⭕ Liczby na kolejne lata życia (0–80)</b></p><p class="muted small" style="margin:2px 0 0">Dotknij przedziału wieku, a potem wybranego wieku.</p><div id="mxRing"></div>
+        <p class="muted small" style="margin-top:10px">Dla lat 4–5 i 9–10 w każdej dekadzie źródła nie podają liczby.</p>
+      </details>
       <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Liczby wynikają ze sprawdzonych wzorów, a opisy liczb są ogólne.</p>
     </section>
 
@@ -960,6 +947,7 @@
     ["Przekątne rodowe", "Cztery krótkie linie od rogów w stronę centrum.", ["F1", "F2", "I1", "I2", "G1", "G2", "H1", "H2"]],
     ["Centrum rodowe", "Środek wewnętrznego kwadratu z rogów.", ["U", "V"]]
   ];
+  let mxSel = "E", mxAll = false;
   const MX_C = [180, 185];
   const MX_VER = { A: [60, 185], F: [95, 100], B: [180, 65], G: [265, 100], C: [300, 185], I: [265, 270], D: [180, 305], H: [95, 270] };
   const MX_WIEK = { A: 0, F: 10, B: 20, G: 30, C: 40, I: 50, D: 60, H: 70 };
@@ -1012,27 +1000,26 @@
       const tekst = centrum ? "#281258" : "#ffffff", fs = centrum ? 18 : glowny || rog ? 14 : 10;
       return `<g data-id="${id}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="${wyb ? r + 2 : r}" fill="${fill}" stroke="${obw}" stroke-width="${wyb ? 3 : 1.3}"/><text x="${p[0]}" y="${p[1] + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tekst}" style="pointer-events:none">${c[id]}</text></g>`;
     };
-    Object.keys(MX_POS).filter(id => id !== "E").forEach(id => { s += rys(id); });
+    const KLUCZ = ["A", "B", "C", "D", "F", "G", "I", "H"];
+    Object.keys(MX_POS).filter(id => id !== "E" && (mxAll || KLUCZ.includes(id) || id === sel)).forEach(id => { s += rys(id); });
     s += rys("E");
     return s + `</svg>`;
   }
   const latka = n => n === 1 ? "rok" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "lata" : "lat";
   const wiekTxt = x => Number.isInteger(x) ? `${x} ${latka(x)}` : `${String(x).replace(".", ",")} roku`;
-  let mxSel = "E";
   const MX_H = `margin:14px 0 4px;font-weight:700;color:#f0c45c;font-size:.95rem`;
-  const mxBlokLiczby = v => `<p style="${MX_H}">💬 Co oznacza liczba ${v}: ${esc(MX_LICZBY[v][0])}</p><p style="line-height:1.55;margin:0">${esc(MX_LICZBY[v][1])}</p>`;
+  const mxBlokLiczby = (v, krotko) => `<p style="${MX_H}">💬 ${krotko ? "Co to oznacza" : `Co oznacza liczba ${v}: ${esc(MX_LICZBY[v][0])}`}</p><p style="line-height:1.55;margin:0">${esc(MX_LICZBY[v][1])}</p>`;
   function matrycaOpisPunktu(c, id) {
     const pt = MX_PT[id] || MX_PT.E, v = c[id];
-    const wiek = MX_WIEK[id] != null ? `<p style="${MX_H}">🕰️ Wiek</p><p style="line-height:1.55;margin:0">Na obwodzie mapy ten punkt oznacza wiek: ${wiekTxt(MX_WIEK[id])}.</p>` : "";
-    return `<p class="muted small" style="margin:0 0 6px">Wybrany punkt (dotknij innego kółka, żeby go zmienić)</p>
-      <div style="display:flex;gap:12px;align-items:center">
-        <div style="flex:none;width:54px;height:54px;border-radius:50%;background:#f0c45c;color:#281258;font-weight:800;font-size:1.5rem;display:flex;align-items:center;justify-content:center">${v}</div>
-        <div><b style="font-size:1.05rem">${esc(pt.n)}</b><div class="muted small">liczba ${v}: ${esc(MX_LICZBY[v][0])}</div></div>
+    const wiek = MX_WIEK[id] != null ? `<p style="${MX_H}">🕰️ Wiek</p><p style="line-height:1.55;margin:0">Ten punkt odpowiada wiekowi: ${wiekTxt(MX_WIEK[id])}.</p>` : "";
+    return `<div style="display:flex;gap:12px;align-items:center">
+        <div style="flex:none;width:58px;height:58px;border-radius:50%;background:#f0c45c;color:#281258;font-weight:800;font-size:1.6rem;display:flex;align-items:center;justify-content:center">${v}</div>
+        <div><b style="font-size:1.1rem">${esc(MX_LICZBY[v][0])}</b><div class="muted small">${esc(pt.n)}</div></div>
       </div>
-      <p style="${MX_H}">📍 Co to za punkt</p><p style="line-height:1.55;margin:0">${esc(pt.co)}</p>
-      ${pt.tr ? `<p style="line-height:1.55;margin:8px 0 0">${esc(pt.tr)}</p>` : ""}
-      <p style="${MX_H}">🧮 Skąd ta liczba</p><p style="line-height:1.55;margin:0">${esc(matrycaWzor(c, id))}</p>
-      ${mxBlokLiczby(v)}${wiek}`;
+      <p style="line-height:1.55;margin:12px 0 0">${esc(pt.co)}</p>
+      ${mxBlokLiczby(v, true)}${wiek}
+      <details style="margin-top:14px"><summary class="muted small" style="cursor:pointer">Jak to policzono</summary>
+        <p style="line-height:1.55;margin:8px 0 0">${esc(matrycaWzor(c, id))}</p>${pt.tr ? `<p class="muted small" style="line-height:1.55;margin:8px 0 0">${esc(pt.tr)}</p>` : ""}</details>`;
   }
   function matrycaChipsHtml(c, sel) {
     return MX_GRP.map(([tyt, opis, ids]) => `<p style="margin:14px 0 2px;font-weight:600">${esc(tyt)}</p><p class="muted small" style="margin:0 0 6px">${esc(opis)}</p><div style="display:flex;flex-wrap:wrap;gap:6px">${ids.map(id => `<button class="btn ghost" style="padding:6px 10px;font-size:.85rem;text-align:left;${id === sel ? "border-color:#f0c45c;" : ""}" data-id="${id}">${esc(MX_PT[id].s)} · <b>${c[id]}</b></button>`).join("")}</div>`).join("");
@@ -1107,15 +1094,15 @@
   }
   function matrycaRokHtml(c, rok) {
     if (rok < c.rok) return `<p class="muted">W ${rok} roku jeszcze się nie urodziłeś(aś).</p>`;
-    const ring = matrycaPierscien(c), dm = `${String(c.d).padStart(2, "0")}.${String(c.m).padStart(2, "0")}`, wiersze = [];
-    if (rok > c.rok) wiersze.push([rok - c.rok - 1, `od 1 stycznia do urodzin (${dm})`]);
-    wiersze.push([rok - c.rok, rok === c.rok ? `od urodzenia (${dm}) do końca roku` : `od urodzin (${dm}) do końca roku`]);
-    return `<p style="margin:0 0 4px;line-height:1.55">${wiersze.length > 1 ? `W roku <b>${rok}</b> trwają dwa „lata życia”, bo w ciągu roku masz urodziny:` : `Rok <b>${rok}</b> to rok Twoich urodzin:`}</p>` + wiersze.map(([n, okres]) => {
+    const ring = matrycaPierscien(c), dm = `${c.d}.${String(c.m).padStart(2, "0")}`, wiersze = [];
+    if (rok > c.rok) wiersze.push([rok - c.rok - 1, `od 1 stycznia do ${dm}`]);
+    wiersze.push([rok - c.rok, rok === c.rok ? `od urodzenia (${dm}) do końca roku` : `od ${dm} do końca roku`]);
+    return wiersze.map(([n, okres]) => {
       const pk = matrycaPunktWieku(ring, n);
-      const naglowek = `<b>${n} ${latka(n)}</b> <span class="muted small">(${esc(okres)})</span>`;
-      if (!pk) return `<div style="margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04)">${naglowek}<p style="line-height:1.55;margin:6px 0 0">${n >= 80 ? "Pierścień matrycy obejmuje wiek od 0 do 80 lat." : "W tym roku życia matryca nie ma własnego punktu. Pierścień ma 8 punktów na każde 10 lat, a źródła nie podają punktu dla roku życia 4–5 i 9–10 w każdej dekadzie."}</p></div>`;
-      return `<div style="margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04)">${naglowek}
-        <p style="line-height:1.55;margin:6px 0 0">Obowiązuje punkt z pierścienia lat: ${esc(wiekTxt(pk.wiek))} (od ${Math.floor(pk.wiek)}. do ${Math.floor(pk.wiek) + 1}. urodzin). Jego liczba to <b style="color:#f0c45c">${pk.v}</b>.</p>${mxBlokLiczby(pk.v)}</div>`;
+      const nag = `<p style="margin:0 0 6px"><b>${esc(okres)}</b> <span class="muted">(wiek ${n} ${latka(n)})</span></p>`;
+      const ramka = t => `<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04)">${nag}${t}</div>`;
+      if (!pk) return ramka(`<p class="muted" style="line-height:1.55;margin:0">${n >= 80 ? "Matryca obejmuje wiek od 0 do 80 lat." : "Dla tego wieku matryca nie podaje osobnej liczby."}</p>`);
+      return ramka(`<div style="display:flex;gap:12px;align-items:center"><div style="flex:none;width:50px;height:50px;border-radius:50%;background:#f0c45c;color:#281258;font-weight:800;font-size:1.4rem;display:flex;align-items:center;justify-content:center">${pk.v}</div><b style="font-size:1.05rem">${esc(MX_LICZBY[pk.v][0])}</b></div><p style="line-height:1.55;margin:10px 0 0">${esc(MX_LICZBY[pk.v][1])}</p>`);
     }).join("");
   }
   function matrycaRingHtml(c) {
@@ -1136,12 +1123,14 @@
     $("mxCzakry").innerHTML = matrycaCzakryHtml(c);
     $("mxRokBody").innerHTML = matrycaRokHtml(c, +sel.value);
     $("mxRing").innerHTML = matrycaRingHtml(c);
+    $("mxAllBtn").textContent = mxAll ? "Ukryj punkty pomocnicze" : "Pokaż wszystkie punkty";
     $("mxDate").textContent = new Date(p.data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
   }
   $("mxSvg").onclick = e => { const g = e.target.closest("[data-id]"); if (!g) return; mxSel = g.dataset.id; renderMatryca(); };
-  $("mxChips").onclick = e => { const bt = e.target.closest("[data-id]"); if (!bt) return; mxSel = bt.dataset.id; renderMatryca(); $("mxSvg").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("mxAllBtn").onclick = () => { mxAll = !mxAll; renderMatryca(); };
+  $("mxChips").onclick = e => { const bt = e.target.closest("[data-id]"); if (!bt) return; mxSel = bt.dataset.id; mxAll = true; renderMatryca(); $("mxSvg").scrollIntoView({ behavior: "smooth", block: "start" }); };
   $("mxRok").onchange = renderMatryca;
-  $("mxGo").onclick = () => { mxSel = "E"; show("matryca"); };
+  $("mxGo").onclick = () => { mxSel = "E"; mxAll = false; show("matryca"); };
   $("mxBack").onclick = () => show("num");
   try { if (new URLSearchParams(location.search).has("matryca")) LS.set("matryca", true); } catch (e) {}
   let mxTaps = 0, mxT = 0;
@@ -2061,7 +2050,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-18-5";
+  const APP_V = "2026-12-18-6";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
