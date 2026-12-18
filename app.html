@@ -451,7 +451,7 @@
         <p style="margin:20px 0 0"><b>⭕ Liczby na kolejne lata życia (0–80)</b></p><p class="muted small" style="margin:2px 0 0">Dotknij przedziału wieku, a potem wybranego wieku.</p><div id="mxRing"></div>
         <p class="muted small" style="margin-top:10px">Dla lat 4–5 i 9–10 w każdej dekadzie źródła nie podają liczby.</p>
       </details>
-      <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Liczby wynikają ze sprawdzonych wzorów, a opisy liczb są ogólne.</p>
+      <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Liczby wynikają ze sprawdzonych wzorów. Opisy liczb są ogólne i napisane własnymi słowami na podstawie artykułu fb.ru „Метод 22 Аркана” oraz przeglądu 22 arkanów na vikna.tv.</p>
     </section>
 
     <section class="view" id="v-set">
@@ -875,29 +875,55 @@
      Symboliczna mapa, bez potwierdzenia naukowego.
      ===================================================== */
   const r22 = n => { while (n > 22) n = sumDigits(n); return n; };
+  /* Opisy liczb 1-22 (arkany): własnymi słowami, na podstawie artykułu fb.ru „Метод 22 Аркана” (zalety, wady i kierunek pracy)
+     oraz przeglądu 22 arkanów na vikna.tv (hasła). Gdy źródło nie podaje wad albo kierunku, pole zostaje puste. */
   const MX_LICZBY = {
-    1: ["Początek", "Energia inicjatywy. Masz w rękach narzędzia, żeby zacząć coś swojego: pomysł, słowo, decyzję. Symbolicznie to siła woli, która zamienia plan w działanie."],
-    2: ["Cisza", "Energia wewnętrznej wiedzy. Intuicja, spokój i uważność na to, co szepcze pod powierzchnią. Symbolicznie to dar słuchania siebie, także przez sny."],
-    3: ["Obfitość", "Energia twórczości i troski. Piękno, ciepło i umiejętność, by coś w życiu rosło: relacje, pomysły, dom. Symbolicznie to płodność w szerokim sensie."],
-    4: ["Struktura", "Energia porządku i odpowiedzialności. Plan, stabilność i zdolność prowadzenia innych. Symbolicznie to budowanie fundamentów, na których można stanąć razem."],
-    5: ["Mądrość", "Energia nauki i przekazu. Wartości, tradycja, mentoring: uczenie się od mistrzów i dzielenie się wiedzą. Symbolicznie to nauczyciel i uczeń w jednej osobie."],
-    6: ["Wybór serca", "Energia relacji i wyborów. Miłość, harmonia, poczucie piękna i decyzje zgodne z sercem. Symbolicznie to odkrywanie, co naprawdę jest dla Ciebie ważne."],
-    7: ["Kierunek", "Energia ruchu do przodu. Determinacja i zdolność prowadzenia różnych sił w jedną stronę. Symbolicznie to droga, na której pewnie trzymasz wodze."],
-    8: ["Równowaga", "Energia uczciwości i bilansu. Jasność, odpowiedzialność za własne decyzje i dbanie o równe zasady. Symbolicznie to waga, na której wszystko znajduje swoje miejsce."],
-    9: ["Głębia", "Energia refleksji. Czas dla siebie, doświadczenie i spokojna mądrość, która pomaga innym znaleźć drogę. Symbolicznie to latarnia niesiona w ciszy."],
-    10: ["Cykle", "Energia zmiany i dobrych okazji. Życie porusza się falami, a Ty uczysz się łapać właściwy moment. Symbolicznie to zaufanie do rytmu, w którym wszystko wraca na nowo."],
-    11: ["Łagodna siła", "Energia odwagi serca. Cierpliwość, opanowanie i ciepło zamiast nacisku. Symbolicznie to siła, która oswaja zamiast walczyć."],
-    12: ["Nowa perspektywa", "Energia pauzy i innego spojrzenia. Czasem trzeba się zatrzymać, żeby zobaczyć sprawę od drugiej strony. Symbolicznie to odpuszczenie kontroli i wgląd, który z niego wyrasta."],
-    13: ["Transformacja", "Energia domykania i odnowy. Koniec jednego etapu robi miejsce na nowy. Symbolicznie to zrzucanie tego, co już nie służy, i lekkość, która przychodzi potem."],
-    14: ["Złoty środek", "Energia łączenia przeciwieństw. Cierpliwość, harmonia i mieszanie składników w dobrych proporcjach. Symbolicznie to uzdrawiająca równowaga między sercem a rozumem."],
-    15: ["Magnetyzm", "Energia przyciągania i pasji. Silne pragnienia, urok osobisty i świadomość własnych nawyków. Symbolicznie to nauka kierowania swoją mocą tak, by to Twoje wybory prowadziły Ciebie."],
-    16: ["Przebudzenie", "Energia nagłego olśnienia. Stare konstrukcje ustępują prawdzie, a na jej gruncie można zbudować coś trwalszego. Symbolicznie to oczyszczenie i świeże otwarcie."],
-    17: ["Nadzieja", "Energia inspiracji i spokoju. Wiara w dobry kierunek, talent i uzdrawiająca lekkość. Symbolicznie to światło, które prowadzi także w nocy."],
-    18: ["Wyobraźnia", "Energia snów i intuicji. Wrażliwość, fantazja i to, co ukryte, a czeka na odkrycie. Symbolicznie to podróż przez wodę snów, więc dziennik snów pasuje tu szczególnie dobrze."],
-    19: ["Radość", "Energia ciepła i sukcesu. Otwartość, widoczność i dzielenie się światłem. Symbolicznie to dzień, w którym wszystko jest jasne."],
-    20: ["Odnowa", "Energia wezwania do nowego etapu. Rozpoznanie własnego powołania i pogodzenie się z przeszłością. Symbolicznie to usłyszenie własnego imienia i odpowiedź na nie."],
-    21: ["Spełnienie", "Energia ukończenia i harmonii. Domykanie dużych celów, podróże i poczucie, że jesteś na swoim miejscu. Symbolicznie to taniec całości."],
-    22: ["Wolność", "Energia nowego początku i ufności. Spontaniczność, dziecięca radość i krok w nieznane z lekkim sercem. Symbolicznie to wolność od zbędnego bagażu."]
+    1: ["Mag", "Przywództwo, wyobraźnia, wprowadzanie pomysłów w życie."],
+    2: ["Kapłanka", "Jedność i harmonia, intuicja, dyplomacja, spostrzegawczość."],
+    3: ["Cesarzowa", "Płodność, dobrobyt, piękno, macierzyństwo."],
+    4: ["Cesarz", "Dyscyplina, odpowiedzialność, zarządzanie."],
+    5: ["Kapłan (Nauczyciel)", "Uczeń i nauczyciel: chęć nauki i szacunek dla tradycji."],
+    6: ["Zakochani", "Miłość i relacje, komunikatywność, poczucie piękna."],
+    7: ["Rydwan", "Zwycięzca i wojownik: cel, zwycięstwo, ruch naprzód."],
+    8: ["Sprawiedliwość", "Równowaga i sprawiedliwość: karma, uczciwość, szukanie prawdy."],
+    9: ["Pustelnik", "Mądrość, analityczność, samodzielność."],
+    10: ["Koło Fortuny", "Szczęście i powodzenie: płynięcie z życiem, zaufanie."],
+    11: ["Siła", "Potencjał i siła: pracowitość, wytrzymałość, wewnętrzny rdzeń."],
+    12: ["Wisielec", "Służba ludziom: inne spojrzenie, współczucie, kreatywność."],
+    13: ["Śmierć", "Duchowe odrodzenie: zmiany, puszczanie przeszłości, odnowa."],
+    14: ["Umiarkowanie", "Dojrzała dusza: sztuka, harmonia, cierpliwość."],
+    15: ["Diabeł", "Ziemskie przyjemności i pokusy: charyzma, dar przemawiania, potencjał finansowy."],
+    16: ["Wieża", "Duchowe przebudzenie: burzenie stereotypów."],
+    17: ["Gwiazda", "Talent, uznanie, inspiracja."],
+    18: ["Księżyc", "Księżyc i magia: wyobraźnia, podświadomość, materializacja myśli."],
+    19: ["Słońce", "Słońce i dobrobyt: szczodrość, optymizm."],
+    20: ["Sąd", "Więź z rodem i rodzinne scenariusze, jasnowidzenie."],
+    21: ["Świat", "Wszechświat: rozwój, tworzenie pokoju, podróże."],
+    22: ["Głupiec", "Duchowa wolność: wybór, lekkość, zaczynanie od czystej karty."]
+  };
+  const MX_ARK = {
+    1: { z: ["Nowatorskie, świeże pomysły", "Zwykle sprzyja szczęście"], w: ["Egoizm"], k: "Warto pracować nad egoizmem." },
+    2: { z: ["Dyplomatyczność", "Umiejętność łagodzenia sporów", "Więź z naturą"], w: ["Wątpliwości i przegapione szanse", "Lenistwo, bierność"], k: "Warto dostrzegać możliwości, które daje życie." },
+    3: { z: ["Urok osobisty", "Dobrze czuje się na stanowiskach kierowniczych"], w: ["Zazdrość", "Słaba organizacja siebie"], k: "Warto nauczyć się organizować siebie." },
+    4: { z: ["Siła i zdecydowanie", "Odpowiedzialność", "Powodzenie w działaniu"], w: ["Surowość i agresja", "Nadużywanie władzy", "Kłopoty z obchodzeniem się z pieniędzmi"], k: "Źródło radzi kobietom, u których ta liczba przeważa, aby sięgały po energię trójki." },
+    5: { z: ["Troska o rodzinę i tradycje", "Chęć dzielenia się wiedzą"], w: ["Natrętne pouczanie", "Duma"], k: "Warto poświęcać więcej uwagi bliskim i pomagać innym." },
+    6: { z: ["Towarzyskość i wielu przyjaciół", "Umiejętność dogadywania się z ludźmi"], w: ["Rywalizacja", "Podejrzliwość", "Skupienie na wyglądzie"], k: "" },
+    7: { z: ["Wytrwałość i upór", "Celowość"], w: ["Lenistwo", "Lęk przed odpowiedzialnością"], k: "" },
+    8: { z: ["Dążenie do sprawiedliwości", "Skutki własnych czynów wracają szybko"], w: [], k: "Warto pamiętać, że zło wraca od razu." },
+    9: { z: ["Samodzielność"], w: ["Zamknięcie w sobie", "Nieufność", "Nadmierne osądzanie innych"], k: "Źródło radzi ograniczyć krąg znajomych i czas, który na nich schodzi." },
+    10: { z: ["Szczęście i powodzenie", "Dobrobyt"], w: ["Trudności, gdy zanika więź z siłami wyższymi"], k: "Warto rozwijać tę więź." },
+    11: { z: ["Aktywność", "Przywództwo", "Sportowość"], w: ["Niezdecydowanie", "Szorstkość", "Naciskanie na innych"], k: "" },
+    12: { z: ["Altruizm", "Chęć czynienia dobra"], w: ["Brak akceptacji siebie", "Skłonność do przygnębienia", "Ucieczka od własnych problemów"], k: "Warto nie zapominać o sobie." },
+    13: { z: ["Zmiany w pracy i działaniu wychodzą na dobre"], w: ["Nieprzemyślane kroki", "Lęk przed zmianami", "Niezdecydowanie"], k: "Warto pokonać lęk przed zmianami." },
+    14: { z: ["Twórczość i sztuka", "Emocjonalność"], w: ["Urazy", "Trudność z wybaczaniem"], k: "Warto puszczać konflikty i urazy." },
+    15: { z: ["Pogoda ducha", "Logika", "Intuicja"], w: [], k: "Warto dostrzegać własne wady i nie krytykować innych." },
+    16: { z: ["Aktywność", "Kreatywność", "Więź z kosmosem"], w: ["Złość", "Zazdrość"], k: "Warto się mniej złościć i zazdrościć." },
+    17: { z: ["Intuicja i zdolności pozazmysłowe", "Umiejętność prowadzenia innych"], w: ["Okrucieństwo", "Kapryśność", "Skłonność do kłamstwa"], k: "Warto unikać tych cech." },
+    18: { z: ["Silne zdolności", "Pieniądze i równowaga"], w: ["Lęk", "Niekontrolowane zdolności"], k: "Warto pokonać lęk." },
+    19: { z: ["Przywództwo", "Umiejętność kierowania ludźmi"], w: ["Władczość", "Agresywność"], k: "Warto nie tracić człowieczeństwa." },
+    20: { z: ["Silna więź z rodem", "Zdolności magiczne"], w: [], k: "Warto nie zrywać więzi z rodem." },
+    21: { z: ["Czystość i jasne nastawienie", "Otrzymywanie tego, czego się pragnie"], w: ["Negatywne nastawienie", "Trudność z dążeniem do celów"], k: "Warto myśleć pozytywnie i iść do celów." },
+    22: { z: ["Niezależność", "Szczęście", "Duże osiągnięcia"], w: ["Hulaszcze życie", "Nieodpowiedzialność"], k: "" }
   };
   /* Schemat Matrycy: punkty sprawdzone w kilku niezależnych źródłach (kod destiny-matrix.cc,
      szablon gadalkindom, książka Prybylovej, kalkulatory online). Linie rodu liczone wg nowszego
@@ -1008,7 +1034,12 @@
   const latka = n => n === 1 ? "rok" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "lata" : "lat";
   const wiekTxt = x => Number.isInteger(x) ? `${x} ${latka(x)}` : `${String(x).replace(".", ",")} roku`;
   const MX_H = `margin:14px 0 4px;font-weight:700;color:#f0c45c;font-size:.95rem`;
-  const mxBlokLiczby = (v, krotko) => `<p style="${MX_H}">💬 ${krotko ? "Co to oznacza" : `Co oznacza liczba ${v}: ${esc(MX_LICZBY[v][0])}`}</p><p style="line-height:1.55;margin:0">${esc(MX_LICZBY[v][1])}</p>`;
+  const mxLista = t => `<ul style="margin:0;padding-left:20px;line-height:1.6">${t.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const mxBlokLiczby = v => { const a = MX_ARK[v];
+    return `<p style="line-height:1.55;margin:12px 0 0">${esc(MX_LICZBY[v][1])}</p>`
+      + (a.z.length ? `<p style="${MX_H}">✅ Zalety</p>${mxLista(a.z)}` : "")
+      + (a.w.length ? `<p style="${MX_H}">⚠️ Wady</p>${mxLista(a.w)}` : "")
+      + (a.k ? `<p style="${MX_H}">🧭 Kierunek</p><p style="line-height:1.55;margin:0">${esc(a.k)}</p>` : ""); };
   function matrycaOpisPunktu(c, id) {
     const pt = MX_PT[id] || MX_PT.E, v = c[id];
     const wiek = MX_WIEK[id] != null ? `<p style="${MX_H}">🕰️ Wiek</p><p style="line-height:1.55;margin:0">Ten punkt odpowiada wiekowi: ${wiekTxt(MX_WIEK[id])}.</p>` : "";
@@ -1017,7 +1048,7 @@
         <div><b style="font-size:1.1rem">${esc(MX_LICZBY[v][0])}</b><div class="muted small">${esc(pt.n)}</div></div>
       </div>
       <p style="line-height:1.55;margin:12px 0 0">${esc(pt.co)}</p>
-      ${mxBlokLiczby(v, true)}${wiek}
+      ${mxBlokLiczby(v)}${wiek}
       <details style="margin-top:14px"><summary class="muted small" style="cursor:pointer">Jak to policzono</summary>
         <p style="line-height:1.55;margin:8px 0 0">${esc(matrycaWzor(c, id))}</p>${pt.tr ? `<p class="muted small" style="line-height:1.55;margin:8px 0 0">${esc(pt.tr)}</p>` : ""}</details>`;
   }
@@ -1068,9 +1099,9 @@
       <p style="line-height:1.55;margin:8px 0 0">Czakra ${esc(z.n)} znajduje się w okolicy: ${esc(z.gdzie)}.</p>
       <p style="${MX_H}">🧮 Skąd te liczby</p>
       <p style="line-height:1.55;margin:0">Fizyka ${z.vf}: ${z.f === z.e ? "punkt „centrum”" : `punkt „${esc(z.wf)}”`}.<br>Energia ${z.ve}: ${z.f === z.e ? "też punkt „centrum”" : `punkt „${esc(z.we)}”`}.<br>Emocje ${z.vm}: fizyka + energia = ${z.vf} + ${z.ve} = ${z.vf + z.ve}${z.vf + z.ve > 22 ? `, a to więcej niż 22, więc dodajemy cyfry: ${mxCyfry(z.vf + z.ve)} = ${z.vm}` : ""}.</p>
-      <p style="${MX_H}">💬 Fizyka ${z.vf}: ${esc(MX_LICZBY[z.vf][0])}</p><p style="line-height:1.55;margin:0">${esc(MX_LICZBY[z.vf][1])}</p>
-      <p style="${MX_H}">💬 Energia ${z.ve}: ${esc(MX_LICZBY[z.ve][0])}</p><p style="line-height:1.55;margin:0">${esc(MX_LICZBY[z.ve][1])}</p>
-      <p style="${MX_H}">💬 Emocje ${z.vm}: ${esc(MX_LICZBY[z.vm][0])}</p><p style="line-height:1.55;margin:0">${esc(MX_LICZBY[z.vm][1])}</p></details>`).join("");
+      <p style="${MX_H}">Fizyka ${z.vf}: ${esc(MX_LICZBY[z.vf][0])}</p>${mxBlokLiczby(z.vf)}
+      <p style="${MX_H}">Energia ${z.ve}: ${esc(MX_LICZBY[z.ve][0])}</p>${mxBlokLiczby(z.ve)}
+      <p style="${MX_H}">Emocje ${z.vm}: ${esc(MX_LICZBY[z.vm][0])}</p>${mxBlokLiczby(z.vm)}</details>`).join("");
     return naglowek + wiersze;
   }
   const MX_PW = [0, 1.25, 2.5, 3.75, 5, 6.25, 7.5, 8.75];
@@ -1102,7 +1133,7 @@
       const nag = `<p style="margin:0 0 6px"><b>${esc(okres)}</b> <span class="muted">(wiek ${n} ${latka(n)})</span></p>`;
       const ramka = t => `<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04)">${nag}${t}</div>`;
       if (!pk) return ramka(`<p class="muted" style="line-height:1.55;margin:0">${n >= 80 ? "Matryca obejmuje wiek od 0 do 80 lat." : "Dla tego wieku matryca nie podaje osobnej liczby."}</p>`);
-      return ramka(`<div style="display:flex;gap:12px;align-items:center"><div style="flex:none;width:50px;height:50px;border-radius:50%;background:#f0c45c;color:#281258;font-weight:800;font-size:1.4rem;display:flex;align-items:center;justify-content:center">${pk.v}</div><b style="font-size:1.05rem">${esc(MX_LICZBY[pk.v][0])}</b></div><p style="line-height:1.55;margin:10px 0 0">${esc(MX_LICZBY[pk.v][1])}</p>`);
+      return ramka(`<div style="display:flex;gap:12px;align-items:center"><div style="flex:none;width:50px;height:50px;border-radius:50%;background:#f0c45c;color:#281258;font-weight:800;font-size:1.4rem;display:flex;align-items:center;justify-content:center">${pk.v}</div><b style="font-size:1.05rem">${esc(MX_LICZBY[pk.v][0])}</b></div>${mxBlokLiczby(pk.v)}`);
     }).join("");
   }
   function matrycaRingHtml(c) {
@@ -2050,7 +2081,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-18-6";
+  const APP_V = "2026-12-18-7";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
