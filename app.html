@@ -401,7 +401,7 @@
 
       <div class="card" id="mxCard" hidden style="border-color:rgba(240,196,92,.5)">
         <div class="row between"><b>🔯 Matryca Przeznaczenia</b><span class="chip">wersja testowa</span></div>
-        <p class="muted small" style="margin:6px 0 8px">Mapa z Twojej daty urodzenia: punkty główne, rogi i centrum, z krótkimi opisami oraz etapem życia w wybranym roku.</p>
+        <p class="muted small" style="margin:6px 0 8px">Mapa z Twojej daty urodzenia: punkty, linie rodu, przeznaczenia, czakry i pierścień lat.</p>
         <button class="btn full" id="mxGo">🔯 Otwórz matrycę</button>
       </div>
 
@@ -435,15 +435,19 @@
       <h1 style="font-size:1.4rem;margin:6px 0 4px">🔯 Matryca Przeznaczenia</h1>
       <p class="muted small" style="margin-bottom:10px">Z daty urodzenia: <span id="mxDate"></span>. Dotknij dowolnego kółka, aby przeczytać, co symbolizuje.</p>
       <div class="card" style="padding:8px 6px 12px"><div id="mxSvg"></div>
-        <p class="muted small" style="text-align:center;padding:0 10px">Pokazane są tylko punkty, które mają potwierdzony schemat: cztery główne, cztery rogi i centrum. Liczby przy kółkach to wiek.</p></div>
+        <p class="muted small" style="text-align:center;padding:0 10px">Pokazane są tylko punkty ze sprawdzonym schematem. Liczby przy obwodzie to wiek. Centrum rodowe (U, V) znajdziesz na liście poniżej.</p></div>
       <div class="card" id="mxDetail"></div>
+      <div class="card"><b>📍 Wszystkie punkty</b><div id="mxChips"></div></div>
+      <div class="card"><b>🧭 Przeznaczenia</b><div id="mxPrzezn"></div></div>
+      <div class="card"><b>🌀 Czakry</b><div id="mxCzakry"></div></div>
       <div class="card">
         <b>🗓️ Etap życia w wybranym roku</b>
         <label for="mxRok" style="margin-top:8px">Rok</label>
         <select id="mxRok"></select>
         <div id="mxRokBody" style="margin-top:12px"></div>
       </div>
-      <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Kolejne punkty dodamy dopiero, gdy będzie dla nich sprawdzony schemat.</p>
+      <div class="card"><b>⭕ Pierścień lat (0–80)</b><div id="mxRing"></div></div>
+      <p class="muted small" style="text-align:center">Wersja testowa. Matryca to symboliczna mapa, nie wyrocznia i nie ma potwierdzenia naukowego. Wszystkie liczby wynikają ze sprawdzonych wzorów. Czego nie potwierdzają źródła, tego tu nie ma.</p>
     </section>
 
     <section class="view" id="v-set">
@@ -891,69 +895,193 @@
     21: ["Spełnienie", "Energia ukończenia i harmonii. Domykanie dużych celów, podróże i poczucie, że jesteś na swoim miejscu. Symbolicznie to taniec całości."],
     22: ["Wolność", "Energia nowego początku i ufności. Spontaniczność, dziecięca radość i krok w nieznane z lekkim sercem. Symbolicznie to wolność od zbędnego bagażu."]
   };
-  const MX_RAYS = [
-    { k: "A",  dx: -1,      dy: 0,       wiek: 0,  nazwa: "Osobowość", glowny: true,  opis: "Dzień urodzenia. W tej symbolice to Twoja osobowość: to, jak pokazujesz się światu i co niesiesz od początku." },
-    { k: "E",  dx: -.7071,  dy: -.7071,  wiek: 10, nazwa: "Suma: dzień i miesiąc", opis: "Suma dwóch sąsiednich punktów: dzień + miesiąc." },
-    { k: "B",  dx: 0,       dy: -1,      wiek: 20, nazwa: "Duchowość i intuicja", glowny: true, opis: "Miesiąc urodzenia. W tej symbolice to Twój duchowy potencjał i intuicja." },
-    { k: "Zh", dx: .7071,   dy: -.7071,  wiek: 30, nazwa: "Suma: miesiąc i rok", opis: "Suma dwóch sąsiednich punktów: miesiąc + rok." },
-    { k: "V",  dx: 1,       dy: 0,       wiek: 40, nazwa: "Zasoby i materia", glowny: true, opis: "Suma cyfr roku urodzenia. W tej symbolice to materialne zasoby i predyspozycje, z którymi startujesz." },
-    { k: "Z",  dx: .7071,   dy: .7071,   wiek: 50, nazwa: "Suma: rok i lekcja życia", opis: "Suma dwóch sąsiednich punktów: rok + lekcja życia." },
-    { k: "G",  dx: 0,       dy: 1,       wiek: 60, nazwa: "Lekcja życia", glowny: true, opis: "Suma trzech liczb: dnia, miesiąca i roku. W tej symbolice to główne zadanie, czyli czego uczysz się przez lata." },
-    { k: "I",  dx: -.7071,  dy: .7071,   wiek: 70, nazwa: "Suma: lekcja życia i dzień", opis: "Suma dwóch sąsiednich punktów: lekcja życia + dzień." }
+  /* Schemat Matrycy: punkty sprawdzone w kilku niezależnych źródłach (kod destiny-matrix.cc,
+     szablon gadalkindom, książka Prybylovej, kalkulatory online). Linie rodu liczone wg nowszego
+     wariantu (od centrum rodowego). Swadhisthana: fizyka C + E, energia D + E (książka i dwa kalkulatory). */
+  const MX_PT = {
+    A: { t: "Dzień urodzenia" },
+    B: { t: "Miesiąc urodzenia" },
+    C: { t: "Rok urodzenia (suma cyfr)" },
+    D: { f: ["A", "B", "C"], tem: "Ogon karmiczny (D–R–J)" },
+    E: { t: "Centrum matrycy", f: ["A", "B", "C", "D"] },
+    F: { f: ["A", "B"], tem: "Róg rodowy. Wchodzi w linię męską (F + I)" },
+    G: { f: ["B", "C"], tem: "Róg rodowy. Wchodzi w linię żeńską (G + H)" },
+    I: { f: ["C", "D"], tem: "Róg rodowy. Wchodzi w linię męską (F + I)" },
+    H: { f: ["D", "A"], tem: "Róg rodowy. Wchodzi w linię żeńską (G + H)" },
+    S: { f: ["A", "E"], tem: "Karma rodzice i dzieci (A–O–S)" },
+    O: { f: ["A", "S"], tem: "Karma rodzice i dzieci (A–O–S)" },
+    W: { f: ["S", "E"] },
+    T: { f: ["B", "E"], tem: "Karma duchowo-twórcza (B–P–T)" },
+    P: { f: ["B", "T"], tem: "Karma duchowo-twórcza (B–P–T)" },
+    X: { f: ["T", "E"] },
+    N: { f: ["C", "E"], tem: "Karma materialna z poprzedniego życia (C–Q–N) i linia pieniędzy (L–M–N)" },
+    Q: { f: ["C", "N"], tem: "Karma materialna z poprzedniego życia (C–Q–N)" },
+    J: { f: ["D", "E"], tem: "Ogon karmiczny (D–R–J) i linia miłości (J–K–L)" },
+    R: { f: ["J", "D"], tem: "Ogon karmiczny (D–R–J)" },
+    L: { f: ["J", "N"], tem: "Linia miłości (J–K–L) i linia pieniędzy (L–M–N)" },
+    K: { f: ["J", "L"], tem: "Linia miłości (J–K–L)" },
+    M: { f: ["L", "N"], tem: "Linia pieniędzy (L–M–N)" },
+    U: { t: "Centrum rodowe", f: ["F", "G", "H", "I"] },
+    V: { f: ["E", "U"], tem: "Suma centrum matrycy i centrum rodowego" },
+    F2: { f: ["F", "U"], tem: "Przekątna rodowa od rogu F" },
+    F1: { f: ["F", "F2"], tem: "Przekątna rodowa od rogu F" },
+    I2: { f: ["I", "U"], tem: "Przekątna rodowa od rogu I" },
+    I1: { f: ["I", "I2"], tem: "Przekątna rodowa od rogu I" },
+    G2: { f: ["G", "U"], tem: "Przekątna rodowa od rogu G" },
+    G1: { f: ["G", "G2"], tem: "Przekątna rodowa od rogu G" },
+    H2: { f: ["H", "U"], tem: "Przekątna rodowa od rogu H" },
+    H1: { f: ["H", "H2"], tem: "Przekątna rodowa od rogu H" }
+  };
+  const MX_ORDER = ["D", "E", "F", "G", "I", "H", "S", "O", "W", "T", "P", "X", "N", "Q", "J", "R", "L", "K", "M", "U", "V", "F2", "F1", "I2", "I1", "G2", "G1", "H2", "H1"];
+  const MX_GRP = [
+    ["Punkty główne", ["A", "B", "C", "D", "E"]],
+    ["Rogi rodowe", ["F", "G", "I", "H"]],
+    ["Linie do centrum: lewa i górna", ["O", "S", "W", "P", "T", "X"]],
+    ["Linie do centrum: prawa i dolna", ["Q", "N", "R", "J"]],
+    ["Miłość i pieniądze", ["K", "L", "M"]],
+    ["Linie rodu", ["F1", "F2", "I1", "I2", "G1", "G2", "H1", "H2"]],
+    ["Centrum rodowe", ["U", "V"]]
   ];
-  const MX_CENTRUM = "Środek mapy: suma czterech punktów głównych. W tej symbolice to Twoja esencja i miejsce, do którego wracasz, gdy potrzebujesz równowagi.";
+  const MX_C = [180, 185];
+  const MX_VER = { A: [60, 185], F: [95, 100], B: [180, 65], G: [265, 100], C: [300, 185], I: [265, 270], D: [180, 305], H: [95, 270] };
+  const MX_WIEK = { A: 0, F: 10, B: 20, G: 30, C: 40, I: 50, D: 60, H: 70 };
+  const mxLerp = (v, t) => [Math.round(v[0] + (MX_C[0] - v[0]) * t), Math.round(v[1] + (MX_C[1] - v[1]) * t)];
+  const MX_POS = Object.assign({ E: MX_C }, MX_VER, {
+    O: mxLerp(MX_VER.A, .25), S: mxLerp(MX_VER.A, .5), W: mxLerp(MX_VER.A, .75),
+    P: mxLerp(MX_VER.B, .25), T: mxLerp(MX_VER.B, .5), X: mxLerp(MX_VER.B, .75),
+    Q: mxLerp(MX_VER.C, .25), N: mxLerp(MX_VER.C, .5),
+    R: mxLerp(MX_VER.D, .25), J: mxLerp(MX_VER.D, .5),
+    F1: mxLerp(MX_VER.F, .18), F2: mxLerp(MX_VER.F, .36),
+    G1: mxLerp(MX_VER.G, .18), G2: mxLerp(MX_VER.G, .36),
+    I1: mxLerp(MX_VER.I, .18), I2: mxLerp(MX_VER.I, .36),
+    H1: mxLerp(MX_VER.H, .18), H2: mxLerp(MX_VER.H, .36)
+  });
+  (() => { const mid = (a, b) => [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2)];
+    MX_POS.L = mid(MX_POS.J, MX_POS.N); MX_POS.K = mid(MX_POS.J, MX_POS.L); MX_POS.M = mid(MX_POS.L, MX_POS.N); })();
   function matrycaLicz(iso) {
     const [y, m, d] = iso.split("-").map(Number);
-    const A = r22(d), B = m, V = r22(sumDigits(y));
-    const G = r22(A + B + V), D = r22(A + B + V + G);
-    return { A, B, V, G, D, E: r22(A + B), Zh: r22(B + V), Z: r22(V + G), I: r22(G + A), rok: y };
+    const c = { rok: y, m, d, A: r22(d), B: m, C: r22(sumDigits(y)) };
+    MX_ORDER.forEach(id => { c[id] = r22(MX_PT[id].f.reduce((s, k) => s + c[k], 0)); });
+    return c;
   }
-  function matrycaPunkty(c) {
-    const cx = 180, cy = 185, R = 120, P = [];
-    MX_RAYS.forEach(r => P.push({ id: r.k, v: c[r.k], pos: [Math.round(cx + r.dx * R), Math.round(cy + r.dy * R)], r: r.glowny ? 17 : 15, rodzaj: r.glowny ? "glowny" : "rog", ray: r }));
-    P.push({ id: "D", v: c.D, pos: [cx, cy], r: 23, rodzaj: "centrum", ray: null });
-    return P;
+  function matrycaWzor(c, id) {
+    if (id === "A") return c.d <= 22 ? `Dzień urodzenia: ${c.d}.` : `Dzień urodzenia ${c.d}: ${String(c.d).split("").join(" + ")} = ${c.A}.`;
+    if (id === "B") return `Miesiąc urodzenia: ${c.B}.`;
+    if (id === "C") { const s = sumDigits(c.rok); return `Suma cyfr roku ${c.rok}: ${String(c.rok).split("").join(" + ")} = ${s}${s > 22 ? " → " + c.C : ""}.`; }
+    const f = MX_PT[id].f, sum = f.reduce((s, k) => s + c[k], 0);
+    return `${f.join(" + ")} = ${f.map(k => c[k]).join(" + ")} = ${sum}${sum > 22 ? " → " + c[id] : ""}.`;
   }
   function matrycaSVG(c, sel) {
-    const P = matrycaPunkty(c), at = id => P.find(p => p.id === id).pos, poly = ids => ids.map(i => at(i).join(",")).join(" ");
+    const at = id => MX_POS[id], poly = ids => ids.map(i => at(i).join(",")).join(" ");
     let s = `<svg viewBox="0 0 360 380" width="100%" role="img" aria-label="Matryca Przeznaczenia" style="display:block">`;
-    s += `<polygon points="${poly(["A", "E", "B", "Zh", "V", "Z", "G", "I"])}" fill="none" stroke="#6f5fb0" stroke-width="1"/>`;
-    s += `<polygon points="${poly(["A", "B", "V", "G"])}" fill="none" stroke="#9a8bd8" stroke-width="1.3"/>`;
-    s += `<polygon points="${poly(["E", "Zh", "Z", "I"])}" fill="none" stroke="#9a8bd8" stroke-width="1.3"/>`;
-    MX_RAYS.forEach(r => { const p = at(r.k); s += `<line x1="${p[0]}" y1="${p[1]}" x2="180" y2="185" stroke="#6f5fb0" stroke-width="1" stroke-dasharray="3 3"/>`; });
-    MX_RAYS.forEach(r => {
-      const bok = Math.abs(r.dx) === 1;
-      const x = bok ? Math.round(180 + r.dx * (120 + 24)) : Math.round(180 + r.dx * (120 + 31)), y = Math.round(185 + r.dy * (120 + 31) + 4);
-      s += `<text x="${x}" y="${y}" text-anchor="${bok ? (r.dx > 0 ? "start" : "end") : "middle"}" font-size="11" fill="#a99ad8">${r.wiek} lat</text>`;
+    s += `<polygon points="${poly(["A", "F", "B", "G", "C", "I", "D", "H"])}" fill="none" stroke="#6f5fb0" stroke-width="1"/>`;
+    s += `<polygon points="${poly(["A", "B", "C", "D"])}" fill="none" stroke="#9a8bd8" stroke-width="1.3"/>`;
+    s += `<polygon points="${poly(["F", "G", "I", "H"])}" fill="none" stroke="#9a8bd8" stroke-width="1.3"/>`;
+    Object.keys(MX_VER).forEach(k => { const p = at(k); s += `<line x1="${p[0]}" y1="${p[1]}" x2="${MX_C[0]}" y2="${MX_C[1]}" stroke="#6f5fb0" stroke-width="1" stroke-dasharray="3 3"/>`; });
+    Object.keys(MX_WIEK).forEach(k => {
+      const v = at(k), dx = (v[0] - MX_C[0]) / 120, dy = (v[1] - MX_C[1]) / 120, bok = Math.abs(dx) > .99;
+      const x = bok ? Math.round(MX_C[0] + dx * 144) : Math.round(MX_C[0] + dx * 151), y = Math.round(MX_C[1] + dy * 151 + 4);
+      s += `<text x="${x}" y="${y}" text-anchor="${bok ? (dx > 0 ? "start" : "end") : "middle"}" font-size="11" fill="#a99ad8">${MX_WIEK[k]} lat</text>`;
     });
-    P.forEach(p => {
-      const wyb = p.id === sel;
-      const fill = p.rodzaj === "centrum" ? "#f0c45c" : p.rodzaj === "glowny" ? "#3a2680" : p.rodzaj === "rog" ? "#2f1f6d" : p.rodzaj === "wiek" ? "#3b2f10" : "#241552";
-      const obw = wyb ? "#ffffff" : p.rodzaj === "centrum" ? "#ffffff" : p.rodzaj === "glowny" ? "#f0c45c" : p.rodzaj === "rog" ? "#cdc3f0" : p.rodzaj === "wiek" ? "#f0c45c" : "#8f7fd0";
-      const tekst = p.rodzaj === "centrum" ? "#281258" : p.rodzaj === "wiek" ? "#f0c45c" : "#ffffff";
-      const fs = p.rodzaj === "centrum" ? 19 : p.rodzaj === "in" ? 11 : p.rodzaj === "wiek" ? 10 : 15;
-      s += `<g data-id="${p.id}" style="cursor:pointer">${p.rodzaj === "wiek" ? `<circle cx="${p.pos[0]}" cy="${p.pos[1]}" r="9.5" fill="transparent"/>` : ""}<circle cx="${p.pos[0]}" cy="${p.pos[1]}" r="${p.r}" fill="${fill}" stroke="${obw}" stroke-width="${wyb ? 3 : 1.3}"/><text x="${p.pos[0]}" y="${p.pos[1] + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tekst}" style="pointer-events:none">${p.v}</text></g>`;
-    });
+    const glowne = ["A", "B", "C", "D"], rogi = ["F", "G", "I", "H"];
+    const rys = id => {
+      const p = at(id), wyb = id === sel, centrum = id === "E", glowny = glowne.includes(id), rog = rogi.includes(id);
+      const r = centrum ? 19 : glowny ? 16 : rog ? 15 : 10.5;
+      const fill = centrum ? "#f0c45c" : glowny ? "#3a2680" : rog ? "#2f1f6d" : "#241552";
+      const obw = wyb ? "#ffffff" : centrum ? "#ffffff" : glowny ? "#f0c45c" : rog ? "#cdc3f0" : "#8f7fd0";
+      const tekst = centrum ? "#281258" : "#ffffff", fs = centrum ? 18 : glowny || rog ? 14 : 10;
+      return `<g data-id="${id}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${fill}" stroke="${obw}" stroke-width="${wyb ? 3 : 1.3}"/><text x="${p[0]}" y="${p[1] + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tekst}" style="pointer-events:none">${c[id]}</text></g>`;
+    };
+    Object.keys(MX_POS).filter(id => id !== "E").forEach(id => { s += rys(id); });
+    s += rys("E");
     return s + `</svg>`;
   }
   const latka = n => n === 1 ? "rok" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "lata" : "lat";
-  let mxSel = "D";
+  const wiekTxt = x => Number.isInteger(x) ? `${x} ${latka(x)}` : `${String(x).replace(".", ",")} roku`;
+  let mxSel = "E";
   function matrycaOpisPunktu(c, id) {
-    const P = matrycaPunkty(c), p = P.find(q => q.id === id) || P.find(q => q.id === "D");
-    const [nazwa, opis] = MX_LICZBY[p.v];
-    const tytul = p.rodzaj === "centrum" ? "Centrum" : p.ray.nazwa;
-    const polozenie = p.rodzaj === "centrum" ? MX_CENTRUM : p.ray.opis + ` Na obwodzie odpowiada wiekowi ${p.ray.wiek} ${latka(p.ray.wiek)}.`;
-    return `<div class="row between" style="align-items:baseline"><b style="color:#f0c45c">${esc(tytul)}</b><span class="muted small">liczba ${p.v}: ${esc(nazwa)}</span></div>
-      <p class="muted small" style="margin:6px 0 8px">${esc(polozenie)}</p>
+    const pt = MX_PT[id] || MX_PT.E, v = c[id];
+    const [nazwa, opis] = MX_LICZBY[v];
+    const tytul = pt.t || ("Suma " + pt.f.join(" + "));
+    const wiek = MX_WIEK[id] != null ? ` Na obwodzie odpowiada wiekowi ${wiekTxt(MX_WIEK[id])}.` : "";
+    return `<div class="row between" style="align-items:baseline"><b style="color:#f0c45c">${esc(id)} · ${esc(tytul)}</b><span class="muted small">liczba ${v}: ${esc(nazwa)}</span></div>
+      ${pt.tem ? `<p class="muted small" style="margin:6px 0 0">${esc(pt.tem)}</p>` : ""}
+      <p class="muted small" style="margin:6px 0 8px">${esc(matrycaWzor(c, id) + wiek)}</p>
       <p style="line-height:1.55">${esc(opis)}</p>`;
   }
+  function matrycaChipsHtml(c, sel) {
+    return MX_GRP.map(([tyt, ids]) => `<p class="muted small" style="margin:12px 0 6px">${esc(tyt)}</p><div style="display:flex;flex-wrap:wrap;gap:6px">${ids.map(id => `<button class="btn ghost" style="padding:6px 10px;font-size:.85rem;${id === sel ? "border-color:#f0c45c;" : ""}" data-id="${id}">${id} · <b>${c[id]}</b></button>`).join("")}</div>`).join("");
+  }
+  function matrycaPrzeznaczenia(c) {
+    const niebo = r22(c.B + c.D), ziemia = r22(c.A + c.C), osobiste = r22(niebo + ziemia);
+    const ojciec = r22(c.F + c.I), matka = r22(c.G + c.H), spoleczne = r22(ojciec + matka);
+    const duchowe = r22(osobiste + spoleczne), planetarne = r22(spoleczne + duchowe);
+    return [
+      ["Niebo (sprawy duchowe)", "B + D", niebo, ""],
+      ["Ziemia (sprawy materialne)", "A + C", ziemia, ""],
+      ["Przeznaczenie osobiste", "Niebo + Ziemia", osobiste, "ok. 20–40 lat"],
+      ["Ród ojca", "F + I", ojciec, ""],
+      ["Ród matki", "G + H", matka, ""],
+      ["Przeznaczenie społeczne", "ród ojca + ród matki", spoleczne, "ok. 40–60 lat"],
+      ["Przeznaczenie duchowe", "osobiste + społeczne", duchowe, "od ok. 60 lat"],
+      ["Przeznaczenie planetarne", "społeczne + duchowe", planetarne, ""]
+    ];
+  }
+  function matrycaPrzeznHtml(c) {
+    return matrycaPrzeznaczenia(c).map(([n, f, v, w]) => `<div class="row between" style="margin-top:8px;gap:8px"><span class="small"><b>${esc(n)}</b><br><span class="muted">${esc(f)}${w ? ", " + esc(w) : ""}</span></span><span style="text-align:right"><b style="color:#f0c45c;font-size:1.1rem">${v}</b><br><span class="muted small">${esc(MX_LICZBY[v][0])}</span></span></div>`).join("");
+  }
+  function matrycaCzakry(c) {
+    const W = [["Sahasrara", c.A, c.B], ["Adźna", c.O, c.P], ["Wiśuddha", c.S, c.T], ["Anahata", c.W, c.X], ["Manipura", c.E, c.E], ["Swadhisthana", c.N, c.J], ["Muladhara", c.C, c.D]];
+    const rows = W.map(([n, f, e]) => ({ n, f, e, em: r22(f + e) }));
+    const suma = { f: r22(rows.reduce((s, r) => s + r.f, 0)), e: r22(rows.reduce((s, r) => s + r.e, 0)), em: r22(rows.reduce((s, r) => s + r.em, 0)) };
+    return { rows, suma };
+  }
+  function matrycaCzakryHtml(c) {
+    const { rows, suma } = matrycaCzakry(c), g = "display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px;align-items:center;margin-top:8px";
+    const cell = v => `<span style="text-align:center"><b style="color:#f0c45c">${v}</b></span>`;
+    return `<div class="muted small" style="${g}"><span>Czakra</span><span style="text-align:center">Fizyka</span><span style="text-align:center">Energia</span><span style="text-align:center">Emocje</span></div>`
+      + rows.map(r => `<div class="small" style="${g}"><span>${esc(r.n)}</span>${cell(r.f)}${cell(r.e)}${cell(r.em)}</div>`).join("")
+      + `<div class="small" style="${g};border-top:1px solid rgba(255,255,255,.12);padding-top:8px"><span class="muted">Suma siedmiu</span>${cell(suma.f)}${cell(suma.e)}${cell(suma.em)}</div>`
+      + `<p class="muted small" style="margin-top:10px">Emocje = fizyka + energia. Fizyka (od góry): A, O, S, W, E, C+E, C. Energia: B, P, T, X, E, D+E, D.</p>`;
+  }
+  const MX_PW = [0, 1.25, 2.5, 3.75, 5, 6.25, 7.5, 8.75];
+  const MX_IDX = { 0: 0, 1: 1, 2: 2, 3: 3, 5: 4, 6: 5, 7: 6, 8: 7 };
+  function matrycaPierscien(c) {
+    const V = [c.A, c.F, c.B, c.G, c.C, c.I, c.D, c.H];
+    return V.map((x, i) => {
+      const y = V[(i + 1) % 8], sr = r22(x + y), q1 = r22(x + sr), q3 = r22(sr + y);
+      return [x, r22(x + q1), q1, r22(q1 + sr), sr, r22(sr + q3), q3, r22(q3 + y)];
+    });
+  }
+  function matrycaPunktWieku(ring, n) {
+    if (n < 0 || n >= 80) return null;
+    const seg = Math.floor(n / 10), idx = MX_IDX[n % 10];
+    return idx === undefined ? null : { wiek: seg * 10 + MX_PW[idx], v: ring[seg][idx] };
+  }
+  function matrycaWiekDzis(c) {
+    const t = new Date(); let w = t.getFullYear() - c.rok;
+    if (t.getMonth() + 1 < c.m || (t.getMonth() + 1 === c.m && t.getDate() < c.d)) w--;
+    return w;
+  }
   function matrycaRokHtml(c, rok) {
-    const wiek = rok - c.rok;
-    if (wiek < 0) return `<p class="muted small">W ${rok} roku jeszcze się nie urodziłeś(aś).</p>`;
-    if (wiek >= 80) return `<p class="muted small">W ${rok} roku kończysz ${wiek} ${latka(wiek)}. Obwód matrycy obejmuje wiek od 0 do 80 lat.</p>`;
-    const seg = Math.floor(wiek / 10), a0 = seg * 10;
-    const wiersz = (r, w) => `<div class="row between" style="margin-top:8px;gap:8px"><span class="small">${w} lat: <b>${c[r.k]}</b> (${esc(MX_LICZBY[c[r.k]][0])}), ${esc(r.nazwa)}</span><button class="btn ghost" style="padding:6px 10px;font-size:.8rem;white-space:nowrap;flex:0 0 auto" data-id="${r.k}">Na wykresie</button></div>`;
-    return `<p>W ${rok} roku kończysz <b>${wiek} ${latka(wiek)}</b>. Ten etap życia (${a0}–${a0 + 10} lat) leży na obwodzie matrycy między punktami:</p>${wiersz(MX_RAYS[seg], a0)}${wiersz(MX_RAYS[(seg + 1) % 8], a0 + 10)}`;
+    if (rok < c.rok) return `<p class="muted small">W ${rok} roku jeszcze się nie urodziłeś(aś).</p>`;
+    const ring = matrycaPierscien(c), dm = `${String(c.d).padStart(2, "0")}.${String(c.m).padStart(2, "0")}`, wiersze = [];
+    if (rok > c.rok) wiersze.push([rok - c.rok - 1, `od 1 stycznia do urodzin (${dm})`]);
+    wiersze.push([rok - c.rok, rok === c.rok ? `od urodzenia (${dm}) do końca roku` : `od urodzin (${dm}) do końca roku`]);
+    return wiersze.map(([n, okres]) => {
+      const pk = matrycaPunktWieku(ring, n), brak = n >= 80 ? "Pierścień obejmuje wiek od 0 do 80 lat." : "Ten rok życia nie ma własnego punktu w źródłach (lata 4 i 9 w każdej dekadzie).";
+      return `<div class="small" style="margin-top:8px"><b>${n} ${latka(n)}</b> <span class="muted">(${esc(okres)})</span><br>${pk
+        ? `Punkt ${esc(wiekTxt(pk.wiek))}: <b style="color:#f0c45c">${pk.v}</b> (${esc(MX_LICZBY[pk.v][0])}).`
+        : `<span class="muted">${brak}</span>`}</div>`;
+    }).join("") + `<p class="muted small" style="margin-top:10px">Rok życia liczymy od urodzin do urodzin. Punkt na pierścieniu obowiązuje od pełnej liczby lat do następnej.</p>`;
+  }
+  function matrycaRingHtml(c) {
+    const ring = matrycaPierscien(c), dzis = matrycaWiekDzis(c), seg0 = dzis >= 0 ? Math.floor((dzis % 80) / 10) : -1;
+    const nazwyW = ["A", "F", "B", "G", "C", "I", "D", "H"];
+    return ring.map((pts, seg) => `<details style="margin-top:8px"${seg === seg0 ? " open" : ""}><summary class="small"><b>${seg * 10}–${seg * 10 + 10} lat</b> <span class="muted">(${nazwyW[seg]} → ${nazwyW[(seg + 1) % 8]})</span></summary>`
+      + pts.map((v, i) => { const w = seg * 10 + MX_PW[i], fl = Math.floor(w); return `<div class="row between small" style="margin-top:6px;gap:8px"><span>${esc(wiekTxt(w))} <span class="muted">· okres ${fl}–${fl + 1}</span></span><b style="color:#f0c45c">${v}</b></div>`; }).join("")
+      + `</details>`).join("")
+      + `<p class="muted small" style="margin-top:10px">Lat 4 i 9 w każdej dekadzie (4–5, 9–10, 14–15…) źródła nie opisują, więc nie pokazujemy dla nich punktu.</p>`;
   }
   function renderMatryca() {
     const p = LS.get("profil", {}); if (!p.data) return;
@@ -961,13 +1089,17 @@
     const sel = $("mxRok"); if (!sel.options.length) { const y0 = new Date().getFullYear(); for (let y = y0; y <= y0 + 12; y++) { const o = document.createElement("option"); o.value = y; o.textContent = y; sel.appendChild(o); } sel.value = y0 + 1; }
     $("mxSvg").innerHTML = matrycaSVG(c, mxSel);
     $("mxDetail").innerHTML = matrycaOpisPunktu(c, mxSel);
+    $("mxChips").innerHTML = matrycaChipsHtml(c, mxSel);
+    $("mxPrzezn").innerHTML = matrycaPrzeznHtml(c);
+    $("mxCzakry").innerHTML = matrycaCzakryHtml(c);
     $("mxRokBody").innerHTML = matrycaRokHtml(c, +sel.value);
+    $("mxRing").innerHTML = matrycaRingHtml(c);
     $("mxDate").textContent = new Date(p.data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
   }
   $("mxSvg").onclick = e => { const g = e.target.closest("[data-id]"); if (!g) return; mxSel = g.dataset.id; renderMatryca(); };
+  $("mxChips").onclick = e => { const bt = e.target.closest("[data-id]"); if (!bt) return; mxSel = bt.dataset.id; renderMatryca(); $("mxSvg").scrollIntoView({ behavior: "smooth", block: "center" }); };
   $("mxRok").onchange = renderMatryca;
-  $("mxRokBody").onclick = e => { const bt = e.target.closest("[data-id]"); if (!bt) return; mxSel = bt.dataset.id; renderMatryca(); $("mxSvg").scrollIntoView({ behavior: "smooth", block: "center" }); };
-  $("mxGo").onclick = () => { mxSel = "D"; show("matryca"); };
+  $("mxGo").onclick = () => { mxSel = "E"; show("matryca"); };
   $("mxBack").onclick = () => show("num");
   try { if (new URLSearchParams(location.search).has("matryca")) LS.set("matryca", true); } catch (e) {}
   let mxTaps = 0, mxT = 0;
@@ -1887,7 +2019,7 @@
     location.reload();
   };
   /* AUTOMATYCZNA AKTUALIZACJA: baner, gdy na serwerze jest nowsza wersja */
-  const APP_V = "2026-12-18-3";
+  const APP_V = "2026-12-18-4";
   $("updInfo").textContent = "Wersja apki: " + APP_V + ". Dotknij, by pobrać najnowszą. Twoje sny zostają bez zmian.";
   let ostSprawdz = 0;
   async function sprawdzWersje(force) {
